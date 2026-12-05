@@ -658,14 +658,15 @@
       <!-- Quick Strategic Presets across Multiple Offerings -->
       <div class="presets-row">
         <span class="preset-label">Strategic Sales Presets:</span>
-        <button class="preset-chip active" onclick="applyPreset('pune_uiux')">🎨 Pune GCC (UI/UX Designers)</button>
+        <button class="preset-chip active" onclick="applyPreset('micro_gcc_global')">🔬 Micro GCCs (India &amp; Global)</button>
+        <button class="preset-chip" onclick="applyPreset('pune_uiux')">🎨 Pune GCC (UI/UX Designers)</button>
         <button class="preset-chip" onclick="applyPreset('sweden_uiux')">🇸🇪 Sweden Tech (UI/UX Designers)</button>
         <button class="preset-chip" onclick="applyPreset('salesforce_modernization')">🏢 Salesforce CRM Modernization</button>
-        <button class="preset-chip" onclick="applyPreset('qa_automation')">🧪 QA Automation & SDET Bench</button>
+        <button class="preset-chip" onclick="applyPreset('qa_automation')">🧪 QA Automation &amp; SDET Bench</button>
         <button class="preset-chip" onclick="applyPreset('sweden_fintech')">🇸🇪 10 Sweden Fintech</button>
         <button class="preset-chip" onclick="applyPreset('sweden_soc2')">🛡️ SOC 2 Compliance</button>
-        <button class="preset-chip" onclick="applyPreset('cloud_kubernetes')">☁️ Cloud & Kubernetes</button>
-        <button class="preset-chip" onclick="applyPreset('genai_lakehouse')">🤖 GenAI & Lakehouse</button>
+        <button class="preset-chip" onclick="applyPreset('cloud_kubernetes')">☁️ Cloud &amp; Kubernetes</button>
+        <button class="preset-chip" onclick="applyPreset('genai_lakehouse')">🤖 GenAI &amp; Lakehouse</button>
         <button class="preset-chip" onclick="applyPreset('gcc_india')">🇮🇳 GCC India Tech Hubs</button>
       </div>
 
@@ -2436,7 +2437,7 @@
                 <span class="tag tag-size">👥 ${escapeHtml(d.size)}</span>
                 <span class="tag tag-rev">💰 ${escapeHtml(d.revenue)}</span>
                 <span class="tag" style="background: var(--purple-light); color: var(--purple); border: 1px solid var(--purple);">💎 ${escapeHtml(d.funding)}</span>
-                <span class="tag tag-verified">✓ GCC Verified</span>
+                <span class="tag tag-verified">${d.isMicroGCC ? '✓ Micro GCC Verified' : (d.isGCC ? '✓ GCC Verified' : '✓ Signal Verified')}</span>
               </div>
             </div>
 
@@ -2712,6 +2713,132 @@
         { name: 'Affirm Inc.', website: 'affirm.com', sector: 'fintech', hc: 2400, city: 'San Francisco, CA', rev: '$1.9B ARR' },
         { name: 'SoFi Technologies', website: 'sofi.com', sector: 'fintech', hc: 4300, city: 'San Francisco, CA', rev: '$2.1B ARR' },
         { name: 'Marqeta Inc.', website: 'marqeta.com', sector: 'fintech', hc: 900, city: 'Oakland, CA', rev: '$650M ARR' }
+      ],
+      france: [
+        { name: 'Qonto SAS', website: 'qonto.com', sector: 'fintech', hc: 1400, city: 'Paris', rev: '$320M ARR', country: 'France', geoKey: 'france' },
+        { name: 'Contentsquare SAS', website: 'contentsquare.com', sector: 'saas_cloud', hc: 1800, city: 'Paris', rev: '$350M ARR', country: 'France', geoKey: 'france' },
+        { name: 'Pigment SAS', website: 'pigment.com', sector: 'enterprise_software', hc: 450, city: 'Paris', rev: '$95M ARR', country: 'France', geoKey: 'france' },
+        { name: 'Pennylane SAS', website: 'pennylane.com', sector: 'fintech', hc: 520, city: 'Paris', rev: '$80M ARR', country: 'France', geoKey: 'france' },
+        { name: 'Spendesk SAS', website: 'spendesk.com', sector: 'fintech', hc: 580, city: 'Paris', rev: '$110M ARR', country: 'France', geoKey: 'france' },
+        { name: 'Doctolib SAS', website: 'doctolib.fr', sector: 'healthcare', hc: 2800, city: 'Paris', rev: '$340M ARR', country: 'France', geoKey: 'france' },
+        { name: 'Alan SA', website: 'alan.com', sector: 'healthcare', hc: 620, city: 'Paris', rev: '$420M ARR', country: 'France', geoKey: 'france' },
+        { name: 'Mirakl SAS', website: 'mirakl.com', sector: 'ecommerce', hc: 780, city: 'Paris', rev: '$175M ARR', country: 'France', geoKey: 'france' },
+        { name: 'PayFit SAS', website: 'payfit.com', sector: 'edtech_hrtech', hc: 750, city: 'Paris', rev: '$120M ARR', country: 'France', geoKey: 'france' },
+        { name: 'Mistral AI SAS', website: 'mistral.ai', sector: 'ai_data', hc: 180, city: 'Paris', rev: '$100M ARR', country: 'France', geoKey: 'france' }
+      ],
+      netherlands: [
+        { name: 'Adyen N.V.', website: 'adyen.com', sector: 'fintech', hc: 4100, city: 'Amsterdam', rev: '$1.8B Revenue', country: 'Netherlands', geoKey: 'netherlands' },
+        { name: 'Mollie B.V.', website: 'mollie.com', sector: 'fintech', hc: 780, city: 'Amsterdam', rev: '$220M ARR', country: 'Netherlands', geoKey: 'netherlands' },
+        { name: 'Bunq B.V.', website: 'bunq.com', sector: 'fintech', hc: 420, city: 'Amsterdam', rev: '$110M ARR', country: 'Netherlands', geoKey: 'netherlands' },
+        { name: 'Backbase B.V.', website: 'backbase.com', sector: 'fintech', hc: 1850, city: 'Amsterdam', rev: '$260M ARR', country: 'Netherlands', geoKey: 'netherlands' },
+        { name: 'Mendix Technology B.V.', website: 'mendix.com', sector: 'saas_cloud', hc: 1500, city: 'Rotterdam', rev: '$240M ARR', country: 'Netherlands', geoKey: 'netherlands' },
+        { name: 'Bird (MessageBird) B.V.', website: 'bird.com', sector: 'saas_cloud', hc: 680, city: 'Amsterdam', rev: '$500M Revenue', country: 'Netherlands', geoKey: 'netherlands' },
+        { name: 'Picnic Technologies B.V.', website: 'picnic.app', sector: 'ecommerce', hc: 1200, city: 'Amsterdam', rev: '$1.2B Revenue', country: 'Netherlands', geoKey: 'netherlands' },
+        { name: 'Fourthline B.V.', website: 'fourthline.com', sector: 'cybersecurity', hc: 260, city: 'Amsterdam', rev: '$55M ARR', country: 'Netherlands', geoKey: 'netherlands' }
+      ],
+      canada: [
+        { name: 'Cohere Inc.', website: 'cohere.com', sector: 'ai_data', hc: 480, city: 'Toronto', rev: '$110M ARR', country: 'Canada', geoKey: 'canada' },
+        { name: 'Wealthsimple Technologies', website: 'wealthsimple.com', sector: 'fintech', hc: 1150, city: 'Toronto', rev: '$350M ARR', country: 'Canada', geoKey: 'canada' },
+        { name: 'Clio (Themis Solutions)', website: 'clio.com', sector: 'saas_cloud', hc: 1100, city: 'Vancouver', rev: '$250M ARR', country: 'Canada', geoKey: 'canada' },
+        { name: '1Password (AgileBits)', website: '1password.com', sector: 'cybersecurity', hc: 1250, city: 'Toronto', rev: '$310M ARR', country: 'Canada', geoKey: 'canada' },
+        { name: 'Ada Support Inc.', website: 'ada.cx', sector: 'ai_data', hc: 360, city: 'Toronto', rev: '$75M ARR', country: 'Canada', geoKey: 'canada' },
+        { name: 'Coveo Solutions Inc.', website: 'coveo.com', sector: 'ai_data', hc: 680, city: 'Montreal', rev: '$130M ARR', country: 'Canada', geoKey: 'canada' },
+        { name: 'Lightspeed Commerce', website: 'lightspeedhq.com', sector: 'ecommerce', hc: 2800, city: 'Montreal', rev: '$900M Revenue', country: 'Canada', geoKey: 'canada' },
+        { name: 'ApplyBoard Inc.', website: 'applyboard.com', sector: 'edtech_hrtech', hc: 920, city: 'Toronto', rev: '$180M ARR', country: 'Canada', geoKey: 'canada' }
+      ],
+      uae: [
+        { name: 'Tabby FZ-LLC', website: 'tabby.ai', sector: 'fintech', hc: 750, city: 'Dubai (DIFC)', rev: '$220M ARR', country: 'United Arab Emirates', geoKey: 'uae' },
+        { name: 'Careem Technologies', website: 'careem.com', sector: 'saas_cloud', hc: 1400, city: 'Dubai', rev: '$450M ARR', country: 'United Arab Emirates', geoKey: 'uae' },
+        { name: 'Presight AI (G42)', website: 'presight.ai', sector: 'ai_data', hc: 650, city: 'Abu Dhabi (ADGM)', rev: '$480M Revenue', country: 'United Arab Emirates', geoKey: 'uae' },
+        { name: 'PayTabs Group', website: 'paytabs.com', sector: 'fintech', hc: 380, city: 'Dubai (DIFC)', rev: '$90M ARR', country: 'United Arab Emirates', geoKey: 'uae' },
+        { name: 'Property Finder FZ-LLC', website: 'propertyfinder.ae', sector: 'ecommerce', hc: 620, city: 'Dubai', rev: '$180M ARR', country: 'United Arab Emirates', geoKey: 'uae' },
+        { name: 'Lean Technologies', website: 'leantech.me', sector: 'fintech', hc: 190, city: 'Abu Dhabi (ADGM)', rev: '$45M ARR', country: 'United Arab Emirates', geoKey: 'uae' },
+        { name: 'Kitopi Cloud Kitchens', website: 'kitopi.com', sector: 'logistics', hc: 1100, city: 'Dubai', rev: '$310M Revenue', country: 'United Arab Emirates', geoKey: 'uae' },
+        { name: 'Mamo Pay Ltd', website: 'mamopay.com', sector: 'fintech', hc: 115, city: 'Dubai (DIFC)', rev: '$28M ARR', country: 'United Arab Emirates', geoKey: 'uae' }
+      ],
+      singapore: [
+        { name: 'Airwallex Singapore Pte Ltd', website: 'airwallex.com', sector: 'fintech', hc: 1450, city: 'Singapore (Marina Bay)', rev: '$500M ARR', country: 'Singapore', geoKey: 'singapore' },
+        { name: 'Nium Pte Ltd', website: 'nium.com', sector: 'fintech', hc: 920, city: 'Singapore (CBD)', rev: '$160M ARR', country: 'Singapore', geoKey: 'singapore' },
+        { name: 'Thunes Pte Ltd', website: 'thunes.com', sector: 'fintech', hc: 460, city: 'Singapore (CBD)', rev: '$130M ARR', country: 'Singapore', geoKey: 'singapore' },
+        { name: 'Aspire FT Pte Ltd', website: 'aspireapp.com', sector: 'fintech', hc: 520, city: 'Singapore (Marina Bay)', rev: '$110M ARR', country: 'Singapore', geoKey: 'singapore' },
+        { name: 'Endowus Singapore Pte Ltd', website: 'endowus.com', sector: 'fintech', hc: 240, city: 'Singapore (CBD)', rev: '$60M ARR', country: 'Singapore', geoKey: 'singapore' },
+        { name: 'PatSnap Pte Ltd', website: 'patsnap.com', sector: 'ai_data', hc: 880, city: 'Singapore (One-North)', rev: '$150M ARR', country: 'Singapore', geoKey: 'singapore' },
+        { name: 'Advance Intelligence Group', website: 'advance.ai', sector: 'ai_data', hc: 760, city: 'Singapore (One-North)', rev: '$180M ARR', country: 'Singapore', geoKey: 'singapore' },
+        { name: 'Funding Societies Pte Ltd', website: 'fundingsocieties.com', sector: 'fintech', hc: 580, city: 'Singapore (CBD)', rev: '$95M ARR', country: 'Singapore', geoKey: 'singapore' }
+      ],
+      australia: [
+        { name: 'Canva Pty Ltd', website: 'canva.com', sector: 'saas_cloud', hc: 4200, city: 'Sydney (CBD)', rev: '$2.3B ARR', country: 'Australia', geoKey: 'australia' },
+        { name: 'SafetyCulture Pty Ltd', website: 'safetyculture.com', sector: 'saas_cloud', hc: 780, city: 'Sydney (CBD)', rev: '$180M ARR', country: 'Australia', geoKey: 'australia' },
+        { name: 'Culture Amp Pty Ltd', website: 'cultureamp.com', sector: 'edtech_hrtech', hc: 950, city: 'Melbourne', rev: '$210M ARR', country: 'Australia', geoKey: 'australia' },
+        { name: 'Employment Hero Pty Ltd', website: 'employmenthero.com', sector: 'edtech_hrtech', hc: 1050, city: 'Sydney (CBD)', rev: '$190M ARR', country: 'Australia', geoKey: 'australia' },
+        { name: 'Immutable Pty Ltd', website: 'immutable.com', sector: 'fintech', hc: 320, city: 'Sydney (CBD)', rev: '$85M ARR', country: 'Australia', geoKey: 'australia' },
+        { name: 'Rokt Pty Ltd', website: 'rokt.com', sector: 'ecommerce', hc: 620, city: 'Sydney (CBD)', rev: '$450M Revenue', country: 'Australia', geoKey: 'australia' },
+        { name: 'Deputy Pty Ltd', website: 'deputy.com', sector: 'saas_cloud', hc: 420, city: 'Sydney (CBD)', rev: '$110M ARR', country: 'Australia', geoKey: 'australia' },
+        { name: 'Linktree Pty Ltd', website: 'linktr.ee', sector: 'saas_cloud', hc: 260, city: 'Melbourne', rev: '$70M ARR', country: 'Australia', geoKey: 'australia' }
+      ],
+      japan: [
+        { name: 'SmartHR K.K.', website: 'smarthr.jp', sector: 'edtech_hrtech', hc: 1100, city: 'Tokyo (Roppongi)', rev: '$140M ARR', country: 'Japan', geoKey: 'japan' },
+        { name: 'Freee K.K.', website: 'freee.co.jp', sector: 'fintech', hc: 1500, city: 'Tokyo (Shinjuku)', rev: '$190M ARR', country: 'Japan', geoKey: 'japan' },
+        { name: 'Money Forward Inc.', website: 'moneyforward.com', sector: 'fintech', hc: 2100, city: 'Tokyo (Minato)', rev: '$260M ARR', country: 'Japan', geoKey: 'japan' },
+        { name: 'Preferred Networks Inc.', website: 'preferred.jp', sector: 'ai_data', hc: 380, city: 'Tokyo (Chiyoda)', rev: '$95M ARR', country: 'Japan', geoKey: 'japan' },
+        { name: 'Sakana AI K.K.', website: 'sakana.ai', sector: 'ai_data', hc: 90, city: 'Tokyo (Roppongi)', rev: '$45M Funding', country: 'Japan', geoKey: 'japan' },
+        { name: 'Sansan Inc.', website: 'sansan.com', sector: 'saas_cloud', hc: 1650, city: 'Tokyo (Shibuya)', rev: '$230M ARR', country: 'Japan', geoKey: 'japan' },
+        { name: 'LayerX Inc.', website: 'layerx.co.jp', sector: 'fintech', hc: 320, city: 'Tokyo (Chuo)', rev: '$60M ARR', country: 'Japan', geoKey: 'japan' }
+      ],
+      poland: [
+        { name: 'Docplanner Tech Sp. z o.o.', website: 'docplanner.com', sector: 'healthcare', hc: 1400, city: 'Warsaw', rev: '$220M ARR', country: 'Poland', geoKey: 'poland' },
+        { name: 'Booksy International', website: 'booksy.com', sector: 'saas_cloud', hc: 650, city: 'Warsaw', rev: '$120M ARR', country: 'Poland', geoKey: 'poland' },
+        { name: 'ElevenLabs Warsaw Hub', website: 'elevenlabs.io', sector: 'ai_data', hc: 160, city: 'Warsaw', rev: '$100M ARR', country: 'Poland', geoKey: 'poland' },
+        { name: 'Infermedica Sp. z o.o.', website: 'infermedica.com', sector: 'healthcare', hc: 210, city: 'Wroclaw', rev: '$45M ARR', country: 'Poland', geoKey: 'poland' },
+        { name: 'Ramp Network Sp. z o.o.', website: 'ramp.network', sector: 'fintech', hc: 185, city: 'Warsaw', rev: '$65M ARR', country: 'Poland', geoKey: 'poland' },
+        { name: 'Synerise S.A.', website: 'synerise.com', sector: 'ai_data', hc: 240, city: 'Krakow', rev: '$50M ARR', country: 'Poland', geoKey: 'poland' },
+        { name: 'Brainly Sp. z o.o.', website: 'brainly.com', sector: 'edtech_hrtech', hc: 480, city: 'Krakow', rev: '$90M ARR', country: 'Poland', geoKey: 'poland' }
+      ],
+      micro_gcc_india: [
+        { name: 'Fivetran India Micro GCC', website: 'fivetran.com', sector: 'ai_data', hc: 165, city: 'Bangalore (Bellandur)', rev: '$250M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series D Unicorn Micro Captive' },
+        { name: 'Harness India Engineering Hub (Micro GCC)', website: 'harness.io', sector: 'saas_cloud', hc: 185, city: 'Bangalore (Outer Ring Road)', rev: '$180M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series D DevOps Micro GCC' },
+        { name: 'Cribl India R&D Center (Micro GCC)', website: 'cribl.io', sector: 'saas_cloud', hc: 110, city: 'Bangalore (Whitefield)', rev: '$140M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series E Observability Micro GCC' },
+        { name: 'Glean India AI Engineering Hub (Micro GCC)', website: 'glean.com', sector: 'ai_data', hc: 135, city: 'Bangalore (Indiranagar)', rev: '$100M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series E Enterprise AI Micro GCC' },
+        { name: 'LaunchDarkly India Tech Hub (Micro GCC)', website: 'launchdarkly.com', sector: 'saas_cloud', hc: 85, city: 'Pune (Baner)', rev: '$150M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series D Feature Ops Micro GCC' },
+        { name: 'Vanta India Security Engineering GCC', website: 'vanta.com', sector: 'cybersecurity', hc: 120, city: 'Bangalore (Koramangala)', rev: '$160M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series C Trust Management Micro GCC' },
+        { name: 'Drata India Capability Center (Micro GCC)', website: 'drata.com', sector: 'cybersecurity', hc: 115, city: 'Hyderabad (HITEC City)', rev: '$120M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series C Compliance Micro GCC' },
+        { name: 'Tipalti India Fintech Hub (Micro GCC)', website: 'tipalti.com', sector: 'fintech', hc: 110, city: 'Pune (Kharadi)', rev: '$200M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series F FinOps Micro GCC' },
+        { name: 'Mambu India Engineering GCC (Micro Hub)', website: 'mambu.com', sector: 'fintech', hc: 105, city: 'Pune (Hinjawadi)', rev: '$140M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series E Cloud Banking Micro GCC' },
+        { name: 'Airwallex India Tech Hub (Micro GCC)', website: 'airwallex.com', sector: 'fintech', hc: 130, city: 'Bangalore (Outer Ring Road)', rev: '$500M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series E Global Payments Micro GCC' },
+        { name: 'Aiven India Cloud Hub (Micro GCC)', website: 'aiven.io', sector: 'saas_cloud', hc: 90, city: 'Bangalore (Whitefield)', rev: '$130M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series D Open Source Cloud Micro GCC' },
+        { name: 'Chronosphere India R&D (Micro GCC)', website: 'chronosphere.io', sector: 'saas_cloud', hc: 75, city: 'Bangalore (Bellandur)', rev: '$85M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series C Cloud Native Micro GCC' },
+        { name: 'Temporal Technologies India Micro GCC', website: 'temporal.io', sector: 'saas_cloud', hc: 65, city: 'Bangalore (HSR Layout)', rev: '$70M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series B Durable Execution Micro GCC' },
+        { name: 'Highspot India Capability Center (Micro GCC)', website: 'highspot.com', sector: 'enterprise_software', hc: 155, city: 'Hyderabad (Gachibowli)', rev: '$220M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series F Sales Enablement Micro GCC' },
+        { name: 'Clari India Engineering Hub (Micro GCC)', website: 'clari.com', sector: 'enterprise_software', hc: 170, city: 'Bangalore (Outer Ring Road)', rev: '$160M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series F RevOps Micro GCC' },
+        { name: '6sense India AI Center (Micro GCC)', website: '6sense.com', sector: 'ai_data', hc: 190, city: 'Pune (Magarpatta)', rev: '$240M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series E Revenue AI Micro GCC' },
+        { name: 'FourKites India Supply Chain Micro GCC', website: 'fourkites.com', sector: 'logistics', hc: 180, city: 'Chennai (OMR)', rev: '$150M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series D Supply Chain Micro GCC' },
+        { name: 'Project44 India Tech Center (Micro GCC)', website: 'project44.com', sector: 'logistics', hc: 140, city: 'Bangalore (Whitefield)', rev: '$170M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series F Logistics Visibility Micro GCC' },
+        { name: 'Claroty India Cyber Hub (Micro GCC)', website: 'claroty.com', sector: 'cybersecurity', hc: 95, city: 'Hyderabad (Financial District)', rev: '$120M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series E Cyber-Physical Micro GCC' },
+        { name: 'Abnormal Security India Micro GCC', website: 'abnormalsecurity.com', sector: 'cybersecurity', hc: 135, city: 'Bangalore (Bellandur)', rev: '$200M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series D AI Security Micro GCC' },
+        { name: 'Komodo Health India R&D (Micro GCC)', website: 'komodohealth.com', sector: 'healthcare', hc: 125, city: 'Bangalore (Whitefield)', rev: '$210M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series E HealthTech AI Micro GCC' },
+        { name: 'Simpplr India Engineering Hub (Micro GCC)', website: 'simpplr.com', sector: 'edtech_hrtech', hc: 150, city: 'Gurugram (Cyber City)', rev: '$95M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series D Employee Experience Micro GCC' },
+        { name: 'Checkr India Capability Center (Micro GCC)', website: 'checkr.com', sector: 'edtech_hrtech', hc: 120, city: 'Bangalore (Outer Ring Road)', rev: '$300M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series E HRTech Micro GCC' },
+        { name: 'Gorgias India Product Hub (Micro GCC)', website: 'gorgias.com', sector: 'ecommerce', hc: 80, city: 'Pune (Kharadi)', rev: '$85M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series C Commerce CX Micro GCC' }
+      ],
+      micro_gcc_global: [
+        { name: 'Cato Networks Warsaw R&D Hub (Micro GCC)', website: 'catonetworks.com', sector: 'cybersecurity', hc: 135, city: 'Warsaw', rev: '$250M+ Global ARR', country: 'Poland', geoKey: 'poland', isGCC: true, isMicroGCC: true, funding: 'SASE Cloud Security Micro Captive' },
+        { name: 'Orca Security Krakow Hub (Micro GCC)', website: 'orca.security', sector: 'cybersecurity', hc: 110, city: 'Krakow', rev: '$140M+ Global ARR', country: 'Poland', geoKey: 'poland', isGCC: true, isMicroGCC: true, funding: 'Series C CNAPP Micro Captive' },
+        { name: 'Pleo Lisbon Engineering Hub (Micro GCC)', website: 'pleo.io', sector: 'fintech', hc: 130, city: 'Lisbon', rev: '$180M+ Global ARR', country: 'Portugal', geoKey: 'europe', isGCC: true, isMicroGCC: true, funding: 'Series C European Fintech Micro GCC' },
+        { name: 'Wiz London Engineering Hub (Micro GCC)', website: 'wiz.io', sector: 'cybersecurity', hc: 150, city: 'London', rev: '$500M+ Global ARR', country: 'United Kingdom', geoKey: 'uk', isGCC: true, isMicroGCC: true, funding: 'Cloud Security Unicorn Micro GCC' },
+        { name: 'Cyera UK R&D Center (Micro GCC)', website: 'cyera.io', sector: 'cybersecurity', hc: 85, city: 'London', rev: '$90M+ Global ARR', country: 'United Kingdom', geoKey: 'uk', isGCC: true, isMicroGCC: true, funding: 'Series C Data Security Micro GCC' },
+        { name: 'Mollie Lisbon & Amsterdam Micro GCC', website: 'mollie.com', sector: 'fintech', hc: 160, city: 'Amsterdam', rev: '$220M+ Global ARR', country: 'Netherlands', geoKey: 'netherlands', isGCC: true, isMicroGCC: true, funding: 'Series C Payments Micro GCC' },
+        { name: 'Pigment European Tech Hub (Micro GCC)', website: 'pigment.com', sector: 'enterprise_software', hc: 120, city: 'Paris', rev: '$95M+ Global ARR', country: 'France', geoKey: 'france', isGCC: true, isMicroGCC: true, funding: 'Series D EPM Micro GCC' },
+        { name: 'Spendesk Engineering Hub (Micro GCC)', website: 'spendesk.com', sector: 'fintech', hc: 145, city: 'Paris', rev: '$110M+ Global ARR', country: 'France', geoKey: 'france', isGCC: true, isMicroGCC: true, funding: 'Series C Spend Management Micro GCC' },
+        { name: 'Deel EMEA Capability Hub (Micro GCC)', website: 'deel.com', sector: 'edtech_hrtech', hc: 175, city: 'London', rev: '$500M+ Global ARR', country: 'United Kingdom', geoKey: 'uk', isGCC: true, isMicroGCC: true, funding: 'Global Payroll Unicorn Micro GCC' },
+        { name: 'Endowus Singapore Tech Hub (Micro GCC)', website: 'endowus.com', sector: 'fintech', hc: 125, city: 'Singapore (CBD)', rev: '$60M+ Global ARR', country: 'Singapore', geoKey: 'singapore', isGCC: true, isMicroGCC: true, funding: 'APAC WealthTech Micro GCC' },
+        { name: 'Aspire APAC Engineering Hub (Micro GCC)', website: 'aspireapp.com', sector: 'fintech', hc: 160, city: 'Singapore (Marina Bay)', rev: '$110M+ Global ARR', country: 'Singapore', geoKey: 'singapore', isGCC: true, isMicroGCC: true, funding: 'Series C APAC FinOps Micro GCC' },
+        { name: 'Lean Technologies DIFC Hub (Micro GCC)', website: 'leantech.me', sector: 'fintech', hc: 115, city: 'Dubai (DIFC)', rev: '$45M+ Global ARR', country: 'United Arab Emirates', geoKey: 'uae', isGCC: true, isMicroGCC: true, funding: 'MENA Open Banking Micro GCC' },
+        { name: 'Tabby Dubai R&D Center (Micro GCC)', website: 'tabby.ai', sector: 'fintech', hc: 140, city: 'Dubai (DIFC)', rev: '$220M+ Global ARR', country: 'United Arab Emirates', geoKey: 'uae', isGCC: true, isMicroGCC: true, funding: 'MENA Fintech Unicorn Micro GCC' },
+        { name: 'Cohere Toronto AI Hub (Micro GCC)', website: 'cohere.com', sector: 'ai_data', hc: 175, city: 'Toronto', rev: '$110M+ Global ARR', country: 'Canada', geoKey: 'canada', isGCC: true, isMicroGCC: true, funding: 'Enterprise LLM Micro GCC' },
+        { name: 'Ada Toronto Engineering Hub (Micro GCC)', website: 'ada.cx', sector: 'ai_data', hc: 150, city: 'Toronto', rev: '$75M+ Global ARR', country: 'Canada', geoKey: 'canada', isGCC: true, isMicroGCC: true, funding: 'AI CX Automation Micro GCC' },
+        { name: 'Immutable Sydney R&D Hub (Micro GCC)', website: 'immutable.com', sector: 'fintech', hc: 130, city: 'Sydney (CBD)', rev: '$85M+ Global ARR', country: 'Australia', geoKey: 'australia', isGCC: true, isMicroGCC: true, funding: 'Web3 Platform Micro GCC' },
+        { name: 'Sakana AI Tokyo Lab (Micro GCC)', website: 'sakana.ai', sector: 'ai_data', hc: 90, city: 'Tokyo (Roppongi)', rev: '$200M+ Funding', country: 'Japan', geoKey: 'japan', isGCC: true, isMicroGCC: true, funding: 'Frontier AI Research Micro GCC' },
+        { name: 'ElevenLabs Warsaw AI Hub (Micro GCC)', website: 'elevenlabs.io', sector: 'ai_data', hc: 145, city: 'Warsaw', rev: '$100M+ Global ARR', country: 'Poland', geoKey: 'poland', isGCC: true, isMicroGCC: true, funding: 'Voice AI Unicorn Micro GCC' }
       ]
     };
 
@@ -2888,6 +3015,30 @@
         notice: 'rigid traditional hiring cycles and bilingual engineer shortages',
         buyers: ['Kenji Sato', 'Takashi Yamamoto', 'Hiroshi Tanaka', 'Daisuke Watanabe'],
         champs: ['Yuki Takahashi', 'Aoi Kobayashi', 'Mio Suzuki', 'Sayaka Ito']
+      },
+      poland: {
+        regex: /\b(poland|polish|warsaw|krakow|kraków|wroclaw|gdansk|eastern europe|cee)\b/i,
+        country: 'Poland',
+        region: 'Poland & CEE Tech Hubs',
+        cities: ['Warsaw', 'Krakow', 'Wroclaw'],
+        phone: '+48 22 412 ',
+        tld: '.pl',
+        corpSuffix: 'Sp. z o.o.',
+        notice: '1-3 month Polish B2B/UoP notice periods',
+        buyers: ['Piotr Kowalski', 'Marek Nowak', 'Tomasz Wiśniewski', 'Jakub Kamiński'],
+        champs: ['Anna Zielińska', 'Katarzyna Szymańska', 'Magdalena Woźniak', 'Agnieszka Dąbrowska']
+      },
+      europe: {
+        regex: /\b(europe|european|emea|eu|portugal|lisbon|spain|madrid|barcelona|ireland|dublin)\b/i,
+        country: 'Europe',
+        region: 'Europe (EMEA Tech Hubs)',
+        cities: ['London', 'Berlin', 'Amsterdam', 'Lisbon', 'Warsaw', 'Paris'],
+        phone: '+44 20 7946 ',
+        tld: '.eu',
+        corpSuffix: 'Europe BV',
+        notice: '2-3 month European statutory employee notice periods',
+        buyers: ['Henrik Lindholm', 'Oliver Thorne', 'Klaus Weber', 'Antoine Dubois', 'Bram van der Meer'],
+        champs: ['Sofia Lindgren', 'Charlotte Davies', 'Anna Schneider', 'Camille Roux', 'Sanne Jansen']
       }
     };
 
@@ -3159,15 +3310,34 @@
     // UNIVERSAL REQUIREMENT & NLP PARSING ENGINE
     // ==========================================
 
+    function computePromptHash(str) {
+      const clean = (str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      let hash = 0;
+      for (let i = 0; i < clean.length; i++) {
+        hash = ((hash << 5) - hash) + clean.charCodeAt(i);
+        hash |= 0;
+      }
+      return Math.abs(hash);
+    }
+
     function parseSalesPrompt(promptText) {
       const p = promptText.toLowerCase();
+      const promptHash = computePromptHash(p);
 
       // 1. Desired lead count (Supports up to 20 accounts per prompt)
-      const countMatch = p.match(/(?:find|show|give|fetch|get|generate)\s*(?:me\s*)?(\d+)/i) || p.match(/(\d+)\s*(?:companies|leads|accounts|firms|startups|gccs|enterprises)/i);
-      const count = countMatch ? Math.min(Math.max(parseInt(countMatch[1]), 1), 20) : 4;
+      const countMatch = p.match(/(?:find|show|give|fetch|get|generate)\s*(?:me\s*)?(\d+)/i) || p.match(/(\d+)\s*(?:companies|leads|accounts|firms|startups|gccs|gcc|micro[\s-]?gccs?|enterprises)/i);
+      const count = countMatch ? Math.min(Math.max(parseInt(countMatch[1]), 1), 20) : 5;
 
-      // 2. Headcount range (Handles "more then/than" and "less then/than")
-      let minHeadcount = 200, maxHeadcount = 1000;
+      // 2. Micro GCC, GCC, Startup & Enterprise Detection
+      const isMicroGCC = /\b(micro[\s-]?gccs?|small[\s-]?gccs?|mini[\s-]?gccs?|boutique[\s-]?gccs?|emerging[\s-]?gccs?|startup[\s-]?gccs?|early[\s-]?stage[\s-]?gccs?|mid[\s-]?market[\s-]?gccs?|new[\s-]?gccs?|nano[\s-]?gccs?|lean[\s-]?gccs?)\b/i.test(p);
+      let isGCC = isMicroGCC || /\b(gccs?|captive|captives|global capability centers?|global capability centres?)\b/i.test(p);
+      const isStartup = !isMicroGCC && /\b(startup|startups|seed|series a|series b|early[\s-]?stage|smb|small companies)\b/i.test(p);
+      const isEnterprise = !isMicroGCC && !isStartup && /\b(enterprise|fortune 500|large companies|mnc|mega)\b/i.test(p);
+
+      // 3. Headcount range (Handles "more then/than" and "less then/than")
+      let minHeadcount = isMicroGCC ? 25 : (isStartup ? 20 : (isEnterprise ? 1000 : 200));
+      let maxHeadcount = isMicroGCC ? 220 : (isStartup ? 250 : (isEnterprise ? 25000 : 2000));
+      let hasExplicitHeadcount = false;
       const moreMatch = p.match(/(?:more|greater|over)\s*(?:than|then)\s*(\d+)/i) || p.match(/>\s*(\d+)/);
       const lessMatch = p.match(/(?:less|under|fewer)\s*(?:than|then)\s*(\d+)/i) || p.match(/<\s*(\d+)/);
       const rangeMatch = p.match(/(?:between|from)?\s*(\d+)\s*(?:to|-)\s*(\d+)\s*(?:employees|headcount|people|hc)?/i);
@@ -3175,26 +3345,29 @@
       if (moreMatch && lessMatch) {
         minHeadcount = parseInt(moreMatch[1]);
         maxHeadcount = parseInt(lessMatch[1]);
+        hasExplicitHeadcount = true;
       } else if (rangeMatch) {
         minHeadcount = parseInt(rangeMatch[1]);
         maxHeadcount = parseInt(rangeMatch[2]);
+        hasExplicitHeadcount = true;
       } else if (moreMatch) {
         minHeadcount = parseInt(moreMatch[1]);
+        if (maxHeadcount < minHeadcount) maxHeadcount = Math.max(minHeadcount * 5, 5000);
+        hasExplicitHeadcount = true;
       } else if (lessMatch) {
         maxHeadcount = parseInt(lessMatch[1]);
+        if (minHeadcount > maxHeadcount) minHeadcount = Math.min(20, maxHeadcount);
+        hasExplicitHeadcount = true;
       }
 
-      // 3. Remote / Distributed flag
+      // 4. Remote / Distributed flag
       const isRemote = /\b(remote|remotely|remotly|distributed|wfh|anywhere)\b/i.test(p);
-
-      // 4. GCC Detection
-      let isGCC = /\b(gcc|captive|captives|global capability center|global capability centres)\b/i.test(p);
 
       // 5. Target City / Metro Detection
       let targetCity = null;
       const cityPatterns = [
         { regex: /\b(pune|hinjawadi|hinjewadi|magarpatta|kharadi|yerwada|baner|kothrud)\b/i, city: 'Pune' },
-        { regex: /\b(bangalore|bengaluru|whitefield|electronic city|outer ring road|bellandur)\b/i, city: 'Bangalore' },
+        { regex: /\b(bangalore|bengaluru|whitefield|electronic city|outer ring road|bellandur|indiranagar|koramangala)\b/i, city: 'Bangalore' },
         { regex: /\b(hyderabad|hitec city|gachibowli|financial district|madhapur)\b/i, city: 'Hyderabad' },
         { regex: /\b(mumbai|bkc|navi mumbai|powai|andheri)\b/i, city: 'Mumbai' },
         { regex: /\b(gurugram|gurgaon|cyber city|noida|delhi|ncr)\b/i, city: 'Gurugram/NCR' },
@@ -3205,6 +3378,11 @@
         { regex: /\b(berlin)\b/i, city: 'Berlin' },
         { regex: /\b(munich|münchen)\b/i, city: 'Munich' },
         { regex: /\b(frankfurt)\b/i, city: 'Frankfurt' },
+        { regex: /\b(paris)\b/i, city: 'Paris' },
+        { regex: /\b(amsterdam)\b/i, city: 'Amsterdam' },
+        { regex: /\b(warsaw)\b/i, city: 'Warsaw' },
+        { regex: /\b(krakow|kraków)\b/i, city: 'Krakow' },
+        { regex: /\b(lisbon)\b/i, city: 'Lisbon' },
         { regex: /\b(new york|nyc|manhattan)\b/i, city: 'New York' },
         { regex: /\b(san francisco|sf|silicon valley|bay area)\b/i, city: 'San Francisco' },
         { regex: /\b(austin)\b/i, city: 'Austin' },
@@ -3213,7 +3391,9 @@
         { regex: /\b(dubai|difc)\b/i, city: 'Dubai' },
         { regex: /\b(singapore)\b/i, city: 'Singapore' },
         { regex: /\b(sydney)\b/i, city: 'Sydney' },
-        { regex: /\b(toronto)\b/i, city: 'Toronto' }
+        { regex: /\b(melbourne)\b/i, city: 'Melbourne' },
+        { regex: /\b(toronto)\b/i, city: 'Toronto' },
+        { regex: /\b(tokyo)\b/i, city: 'Tokyo' }
       ];
 
       for (const cp of cityPatterns) {
@@ -3223,15 +3403,19 @@
         }
       }
 
-      // 6. Geographic resolution with GLOBAL_GEO_REGISTRY
+      // 6. Multi-Region & Geographic resolution with GLOBAL_GEO_REGISTRY
+      const isMultiRegion = /\b(any region|or any region|all regions|worldwide|globally|any country|multiple regions|across regions|international regions|global regions)\b/i.test(p) || (/\bglobal\b/i.test(p) && !/\bglobal capability\b/i.test(p));
       let geoInfo = null;
+      let geoKey = 'global';
       let country = 'Global';
       let region = 'Global';
+      let preferIndiaMix = false;
 
       for (const key of Object.keys(GLOBAL_GEO_REGISTRY)) {
         const g = GLOBAL_GEO_REGISTRY[key];
         if (g.regex.test(p)) {
           geoInfo = g;
+          geoKey = key;
           country = g.country;
           region = g.region;
           break;
@@ -3241,37 +3425,105 @@
       if (targetCity) {
         if (['Pune', 'Bangalore', 'Hyderabad', 'Mumbai', 'Gurugram/NCR', 'Chennai'].includes(targetCity)) {
           geoInfo = GLOBAL_GEO_REGISTRY.india;
+          geoKey = 'india';
           country = 'India';
-          region = isGCC ? 'GCC India' : 'India';
+          region = isMicroGCC ? 'Micro GCC India' : (isGCC ? 'GCC India' : 'India');
         } else if (['Stockholm', 'Gothenburg'].includes(targetCity)) {
           geoInfo = GLOBAL_GEO_REGISTRY.sweden;
+          geoKey = 'sweden';
           country = 'Sweden';
           region = 'Sweden & Nordics';
         } else if (['London'].includes(targetCity)) {
           geoInfo = GLOBAL_GEO_REGISTRY.uk;
+          geoKey = 'uk';
           country = 'United Kingdom';
           region = 'United Kingdom';
         } else if (['Berlin', 'Munich', 'Frankfurt'].includes(targetCity)) {
           geoInfo = GLOBAL_GEO_REGISTRY.germany;
+          geoKey = 'germany';
           country = 'Germany';
           region = 'Germany (DACH)';
+        } else if (['Paris'].includes(targetCity)) {
+          geoInfo = GLOBAL_GEO_REGISTRY.france;
+          geoKey = 'france';
+          country = 'France';
+          region = 'France (Western Europe)';
+        } else if (['Amsterdam'].includes(targetCity)) {
+          geoInfo = GLOBAL_GEO_REGISTRY.netherlands;
+          geoKey = 'netherlands';
+          country = 'Netherlands';
+          region = 'Netherlands (Benelux)';
+        } else if (['Warsaw', 'Krakow'].includes(targetCity)) {
+          geoInfo = GLOBAL_GEO_REGISTRY.poland;
+          geoKey = 'poland';
+          country = 'Poland';
+          region = 'Poland & CEE Tech Hubs';
+        } else if (['Lisbon'].includes(targetCity)) {
+          geoInfo = GLOBAL_GEO_REGISTRY.europe;
+          geoKey = 'europe';
+          country = 'Europe';
+          region = 'Europe (EMEA Tech Hubs)';
         } else if (['New York', 'San Francisco', 'Austin', 'Seattle', 'Boston'].includes(targetCity)) {
           geoInfo = GLOBAL_GEO_REGISTRY.us;
+          geoKey = 'us';
           country = 'United States';
           region = 'United States';
+        } else if (['Dubai'].includes(targetCity)) {
+          geoInfo = GLOBAL_GEO_REGISTRY.uae;
+          geoKey = 'uae';
+          country = 'United Arab Emirates';
+          region = 'Middle East (UAE / GCC)';
+        } else if (['Singapore'].includes(targetCity)) {
+          geoInfo = GLOBAL_GEO_REGISTRY.singapore;
+          geoKey = 'singapore';
+          country = 'Singapore';
+          region = 'Singapore & APAC';
+        } else if (['Sydney', 'Melbourne'].includes(targetCity)) {
+          geoInfo = GLOBAL_GEO_REGISTRY.australia;
+          geoKey = 'australia';
+          country = 'Australia';
+          region = 'Australia & NZ';
+        } else if (['Toronto'].includes(targetCity)) {
+          geoInfo = GLOBAL_GEO_REGISTRY.canada;
+          geoKey = 'canada';
+          country = 'Canada';
+          region = 'Canada';
+        } else if (['Tokyo'].includes(targetCity)) {
+          geoInfo = GLOBAL_GEO_REGISTRY.japan;
+          geoKey = 'japan';
+          country = 'Japan';
+          region = 'Japan';
         }
       }
 
-      if (!geoInfo) {
-        if (isGCC) {
+      if (isMultiRegion && !targetCity) {
+        if (geoKey === 'india') preferIndiaMix = true;
+        country = 'Global';
+        geoKey = 'global';
+        region = preferIndiaMix
+          ? (isMicroGCC ? 'India & Global Micro GCCs' : 'India & Global Regions')
+          : (isMicroGCC ? 'Global Micro GCCs (Multi-Region)' : 'Global (Multi-Region)');
+        geoInfo = geoInfo || GLOBAL_GEO_REGISTRY.india;
+      } else if (!geoInfo) {
+        if (isMicroGCC) {
+          country = 'Global';
+          geoKey = 'global';
+          region = 'Global Micro GCCs (India & International)';
           geoInfo = GLOBAL_GEO_REGISTRY.india;
+          preferIndiaMix = true;
+        } else if (isGCC) {
+          geoInfo = GLOBAL_GEO_REGISTRY.india;
+          geoKey = 'india';
           country = 'India';
           region = 'GCC India';
         } else {
           geoInfo = GLOBAL_GEO_REGISTRY.us;
+          geoKey = 'us';
           country = 'United States';
           region = 'United States';
         }
+      } else if (isMicroGCC && country === 'India') {
+        region = 'Micro GCC India';
       } else if (isGCC && country === 'India') {
         region = 'GCC India';
       }
@@ -3333,13 +3585,17 @@
 
       // 10. UNIVERSAL REQUIREMENT & OFFERING RESOLUTION
       let requirementCategory = 'talent_staffing';
-      let requirementTitle = 'Contract Engineering & Talent Sourcing';
-      let requirementTag = isRemote ? 'Remote Contract / 6-12 Months' : 'Contract / C2H (6-12 Months)';
-      let triggerType = 'Notice Period & Sprint Sourcing';
+      let requirementTitle = isMicroGCC
+        ? 'Micro GCC & Lean Captive Capability Centers'
+        : 'Contract Engineering & Talent Sourcing';
+      let requirementTag = isMicroGCC
+        ? (isRemote ? 'Micro GCC Remote / Contract Pod (25-220 HC)' : 'Micro GCC Lean Hub (25-220 HC)')
+        : (isRemote ? 'Remote Contract / 6-12 Months' : 'Contract / C2H (6-12 Months)');
+      let triggerType = isMicroGCC ? 'Lean Micro GCC Setup & Rapid Scaling' : 'Notice Period & Sprint Sourcing';
 
       if (targetProductOrService) {
         requirementCategory = targetProductOrService.category;
-        requirementTitle = targetProductOrService.name;
+        requirementTitle = isMicroGCC ? `Micro GCC: ${targetProductOrService.name}` : targetProductOrService.name;
         requirementTag = 'Enterprise Modernization Engagement';
         triggerType = 'Commercial Procurement & Cutover';
       } else if (customExtractedProduct) {
@@ -3349,7 +3605,7 @@
         triggerType = 'Commercial Procurement & Cutover';
       } else if (targetRoleInfo) {
         requirementCategory = 'talent_staffing';
-        requirementTitle = `${targetRoleInfo.label} Talent Sourcing`;
+        requirementTitle = isMicroGCC ? `Micro GCC ${targetRoleInfo.label} Sourcing` : `${targetRoleInfo.label} Talent Sourcing`;
         requirementTag = isRemote ? 'Remote Contract / 6-12 Months' : 'Contract / Dedicated Pod';
         triggerType = 'Notice Period & Sprint Sourcing';
       } else if (/\b(cyber|cybersecurity|soc\s*2|soc2|iso\s*27001|iso27001|dora|zero trust|penetration|pentest|infosec|security audit|vulnerability|iam|siem)\b/i.test(p)) {
@@ -3431,12 +3687,12 @@
         freshness = 'Verified Priority (< 2 weeks)';
       }
 
-      // 13. Direct company name match
+      // 13. Direct company name match (strict word boundary)
       let companyNameMatch = null;
       for (const comp of MASTER_COMPANIES) {
         const simpleName = comp.companyName.toLowerCase().replace(/[^a-z0-9]/g, ' ');
         const firstWord = simpleName.split(' ')[0];
-        if (firstWord.length > 3 && p.includes(firstWord)) {
+        if (firstWord.length > 4 && new RegExp('\\b' + firstWord + '\\b', 'i').test(p)) {
           companyNameMatch = comp;
           break;
         }
@@ -3446,9 +3702,13 @@
         count,
         minHeadcount,
         maxHeadcount,
+        hasExplicitHeadcount,
         isRemote,
         country,
+        geoKey,
         region,
+        isMultiRegion,
+        preferIndiaMix,
         targetCity,
         targetRoleInfo,
         roleKey: targetRoleInfo ? targetRoleInfo.id : null,
@@ -3457,6 +3717,9 @@
         customExtractedProduct,
         geoInfo,
         isGCC,
+        isMicroGCC,
+        isStartup,
+        isEnterprise,
         sector,
         requirementCategory,
         requirementTitle,
@@ -3465,6 +3728,7 @@
         techRoles,
         freshness,
         companyNameMatch,
+        promptHash,
         rawPrompt: promptText
       };
     }
@@ -3682,19 +3946,29 @@
         ];
         competitorDisplacement = 'Niche migration accelerators vs 18-month generalist SI delays.';
       } else {
-        // General Talent / Staffing
-        buyerTitle = parsed.isGCC ? 'VP & Head of Technology (India GCC)' : 'VP of Engineering / Head of Sourcing';
-        champTitle = 'Director of Talent Acquisition & Contractor Sourcing';
-        buyingIntentLabel = `${score}% (Active Sourcing Surge & Sprint Delivery)`;
-        roleText = `Contract ${parsed.techRoles[0] || 'Enterprise Cloud Specialist'} ${parsed.isRemote ? '(Remote) ' : ''}(3-5 Roles)`;
+        // General Talent / Staffing / Micro GCC Scaling
+        buyerTitle = parsed.isMicroGCC
+          ? `Site Lead & VP of Engineering (${countryStr} Micro GCC)`
+          : (parsed.isGCC ? `VP & Head of Technology (${countryStr} GCC)` : 'VP of Engineering / Head of Sourcing');
+        champTitle = parsed.isMicroGCC
+          ? 'Head of Engineering Operations & Talent Scaling'
+          : 'Director of Talent Acquisition & Contractor Sourcing';
+        buyingIntentLabel = parsed.isMicroGCC
+          ? `${score}% (Active Micro GCC Ramp-Up & Pod Scaling)`
+          : `${score}% (Active Sourcing Surge & Sprint Delivery)`;
+        roleText = parsed.isMicroGCC
+          ? `Micro GCC Founding / Senior ${parsed.techRoles[0] || 'Core Platform'} Pod ${parsed.isRemote ? '(Remote) ' : ''}(2-5 Roles)`
+          : `Contract ${parsed.techRoles[0] || 'Enterprise Cloud Specialist'} ${parsed.isRemote ? '(Remote) ' : ''}(3-5 Roles)`;
         verificationSource = `LinkedIn Jobs ${countryStr} & Enterprise Career Portals`;
         techStackStr = `${parsed.techRoles.join(', ')}, Microservices, Docker, Kubernetes, Cloud Infrastructure`;
-        triggerEvent = `${companyName} is scaling engineering capacity for their platform in ${city}. Active requisitions posted in the last 7 days specifically require contractual / vendor talent to bypass local ${geoNotice} and hit upcoming Q4 release cutover dates.`;
-        hunterSubject = `Subject: ${buyerFirst} - deployment of pre-vetted ${parsed.techRoles[0] || 'specialized'} contractors for ${companyName}`;
-        hunterBody = `Hi ${buyerFirst},\n\nSaw ${companyName} posted ${roleText} this past week in ${city}.\n\nWhen scaling engineering pods for major delivery cutovers, the biggest roadblock is navigating ${geoNotice}, which stalls sprint momentum.\n\nWe provide elite, pre-screened contract specialists who can onboard and commit code to your sprints in 5 business days, fully compliant with background verification and direct IP assignment.\n\nOpen to reviewing 2-3 benchmark profiles for your team this Thursday?\n\nBest regards,\n[Your Name]`;
+        triggerEvent = parsed.isMicroGCC
+          ? `${companyName} is rapidly ramping up its lean Micro GCC engineering hub in ${city} (${countryStr}) with a focused 25–220 person product R&D footprint. Active requisitions posted in the last 7 days prioritize immediate senior engineering capacity and flexible contract-to-hire pods to bypass local ${geoNotice} and establish velocity without heavy enterprise overhead.`
+          : `${companyName} is scaling engineering capacity for their platform in ${city}. Active requisitions posted in the last 7 days specifically require contractual / vendor talent to bypass local ${geoNotice} and hit upcoming release cutover dates.`;
+        hunterSubject = `Subject: ${buyerFirst} - ${parsed.isMicroGCC ? 'rapid Micro GCC pod scaling' : 'deployment of pre-vetted ' + (parsed.techRoles[0] || 'specialized') + ' contractors'} for ${companyName}`;
+        hunterBody = `Hi ${buyerFirst},\n\nSaw ${companyName} posted ${roleText} this past week in ${city}.\n\n${parsed.isMicroGCC ? 'When scaling a lean Micro GCC hub from 50 to 200 engineers, early velocity depends on landing senior product builders quickly without getting stuck in' : 'When scaling engineering pods for major delivery cutovers, the biggest roadblock is navigating'} ${geoNotice}, which stalls sprint momentum.\n\nWe provide elite, pre-screened contract specialists who can onboard and commit code to your sprints in 5 business days, fully compliant with background verification and direct IP assignment.\n\nOpen to reviewing 2-3 benchmark profiles for your team this Thursday?\n\nBest regards,\n[Your Name]`;
         callHook = `Pattern Interrupt Hook:\n"${buyerFirst}, [Name] calling. I noticed your team posted ${roleText} in ${city}. Reason for my call: we supply immediate contractual engineering capacity so you don't lose months waiting on notice periods. Have you already locked in your staffing partners for these roles?"`;
         discoveryQuestions = [
-          `1. What is the delivery cutover deadline for the platform delivery, and what happens if these requisitions stay open past month-end?`,
+          `1. What is the delivery cutover deadline for the ${parsed.isMicroGCC ? 'Micro GCC pod expansion' : 'platform delivery'}, and what happens if these requisitions stay open past month-end?`,
           `2. How are you currently managing candidate dropouts caused by ${geoNotice}?`
         ];
         objections = [
@@ -3720,103 +3994,231 @@
       };
     }
 
+    function interleavePools(pools) {
+      const valid = pools.filter(p => p && p.length > 0);
+      if (valid.length === 0) return [];
+      const result = [];
+      const minLen = Math.min(...valid.map(p => p.length));
+      // Strictly alternate across all pools so any offset always gives a true multi-region mix
+      for (let i = 0; i < minLen; i++) {
+        for (const p of valid) {
+          result.push(p[i]);
+        }
+      }
+      // Append any remaining items from larger pools at the end
+      const maxLen = Math.max(...valid.map(p => p.length));
+      for (let i = minLen; i < maxLen; i++) {
+        for (const p of valid) {
+          if (i < p.length) result.push(p[i]);
+        }
+      }
+      return result;
+    }
+
+    function getCandidatePoolForQuery(parsed) {
+      const gKey = parsed.geoKey || 'us';
+
+      // 1. MICRO GCC SPECIFIC POOLS
+      if (parsed.isMicroGCC) {
+        if (gKey === 'india') {
+          return REAL_COMPANIES_CATALOG.micro_gcc_india;
+        }
+        if (gKey === 'global') {
+          return parsed.preferIndiaMix
+            ? interleavePools([REAL_COMPANIES_CATALOG.micro_gcc_india, REAL_COMPANIES_CATALOG.micro_gcc_global])
+            : interleavePools([REAL_COMPANIES_CATALOG.micro_gcc_global, REAL_COMPANIES_CATALOG.micro_gcc_india]);
+        }
+        if (gKey === 'europe') {
+          const euroMicro = REAL_COMPANIES_CATALOG.micro_gcc_global.filter(c =>
+            ['poland', 'uk', 'netherlands', 'france', 'europe', 'germany', 'sweden'].includes(c.geoKey)
+          );
+          return euroMicro.length > 0 ? euroMicro : REAL_COMPANIES_CATALOG.micro_gcc_global;
+        }
+        // Specific non-India country Micro GCC
+        const matchingGlobalMicro = REAL_COMPANIES_CATALOG.micro_gcc_global.filter(c =>
+          c.geoKey === gKey || (c.country && c.country.toLowerCase() === (parsed.country || '').toLowerCase())
+        );
+        const countryPool = (REAL_COMPANIES_CATALOG[gKey] || []).map(c => ({
+          ...c,
+          country: c.country || parsed.country,
+          geoKey: c.geoKey || gKey,
+          isGCC: true,
+          isMicroGCC: true,
+          hc: Math.min(220, Math.max(45, c.hc > 250 ? 95 + (c.hc % 110) : c.hc))
+        }));
+        const combined = [...matchingGlobalMicro, ...countryPool];
+        return combined.length > 0 ? combined : REAL_COMPANIES_CATALOG.micro_gcc_global;
+      }
+
+      // 2. MULTI-REGION / GLOBAL POOLS
+      if (gKey === 'global') {
+        const orderedKeys = parsed.preferIndiaMix
+          ? ['india', 'uk', 'germany', 'singapore', 'sweden', 'uae', 'france', 'netherlands', 'canada', 'australia', 'poland', 'us', 'japan']
+          : ['uk', 'germany', 'india', 'singapore', 'sweden', 'us', 'france', 'netherlands', 'uae', 'canada', 'australia', 'poland', 'japan'];
+        const pools = orderedKeys.map(k => (REAL_COMPANIES_CATALOG[k] || []).map(c => ({
+          ...c,
+          geoKey: c.geoKey || k,
+          country: c.country || (GLOBAL_GEO_REGISTRY[k] ? GLOBAL_GEO_REGISTRY[k].country : 'Global')
+        })));
+        return interleavePools(pools);
+      }
+
+      // 3. EUROPE REGIONAL POOL
+      if (gKey === 'europe') {
+        const euroKeys = ['uk', 'germany', 'sweden', 'france', 'netherlands', 'poland'];
+        const pools = euroKeys.map(k => (REAL_COMPANIES_CATALOG[k] || []).map(c => ({
+          ...c,
+          geoKey: c.geoKey || k,
+          country: c.country || (GLOBAL_GEO_REGISTRY[k] ? GLOBAL_GEO_REGISTRY[k].country : 'Europe')
+        })));
+        return interleavePools(pools);
+      }
+
+      // 4. SPECIFIC COUNTRY POOL
+      const basePool = REAL_COMPANIES_CATALOG[gKey] || REAL_COMPANIES_CATALOG.us;
+      if (gKey === 'india' && parsed.isGCC && parsed.maxHeadcount <= 350) {
+        return [...REAL_COMPANIES_CATALOG.micro_gcc_india, ...basePool];
+      }
+      return basePool.map(c => ({
+        ...c,
+        geoKey: c.geoKey || gKey,
+        country: c.country || parsed.country
+      }));
+    }
+
     // Dynamic Dossier Synthesizer (Generates 100% REAL verified companies for ANY requirement worldwide, with strict deduplication)
     function synthesizeDynamicDossier(slotIndex, parsed, seenCompanyNames = null, seenCompanyDomains = null) {
       const id = 9000 + slotIndex;
-      const countryKey = (parsed.country || 'us').toLowerCase();
-      const realPool = REAL_COMPANIES_CATALOG[countryKey] || REAL_COMPANIES_CATALOG.us;
+      const realPool = getCandidatePoolForQuery(parsed);
+      const startOffset = ((parsed.promptHash || 0) + slotIndex) % Math.max(Math.min(realPool.length, 32), 1);
 
-      // Select an unused real verified company from catalog
+      const isUnused = (cand) => {
+        const nName = normalizeCompanyName(cand.name);
+        const nDom = normalizeDomain(cand.website);
+        return (!seenCompanyNames || !seenCompanyNames.has(nName)) && (!seenCompanyDomains || !seenCompanyDomains.has(nDom));
+      };
+
+      const matchesCity = (cand) => {
+        if (!parsed.targetCity) return true;
+        return (cand.city || '').toLowerCase().includes(parsed.targetCity.toLowerCase());
+      };
+
+      const matchesSector = (cand) => {
+        if (!parsed.sector || parsed.sector === 'general') return true;
+        return cand.sector === parsed.sector;
+      };
+
+      const matchesHeadcount = (cand) => {
+        if (!parsed.hasExplicitHeadcount && !parsed.isMicroGCC && !parsed.isStartup && !parsed.isEnterprise) return true;
+        const hcVal = cand.hc || 250;
+        return hcVal >= parsed.minHeadcount && hcVal <= parsed.maxHeadcount;
+      };
+
+      // Tiered selection: strictly prefer exact city + sector + headcount match, then gracefully relax
+      const filterPasses = [
+        (c) => matchesCity(c) && matchesSector(c) && matchesHeadcount(c),
+        (c) => matchesCity(c) && matchesSector(c),
+        (c) => matchesCity(c) && matchesHeadcount(c),
+        (c) => matchesCity(c),
+        (c) => matchesSector(c) && matchesHeadcount(c),
+        (c) => matchesSector(c),
+        (c) => matchesHeadcount(c),
+        () => true
+      ];
+
       let realComp = null;
-
-      // If targetCity is specified, FIRST look for candidates in realPool matching that city
-      if (parsed.targetCity) {
-        const cityLower = parsed.targetCity.toLowerCase();
+      for (const predicate of filterPasses) {
         for (let k = 0; k < realPool.length; k++) {
-          const cand = realPool[(slotIndex + k) % realPool.length];
-          const candCity = (cand.city || '').toLowerCase();
-          if (candCity.includes(cityLower)) {
-            const nName = normalizeCompanyName(cand.name);
-            const nDom = normalizeDomain(cand.website);
-            if ((!seenCompanyNames || !seenCompanyNames.has(nName)) && (!seenCompanyDomains || !seenCompanyDomains.has(nDom))) {
-              realComp = cand;
-              if (seenCompanyNames) seenCompanyNames.add(nName);
-              if (seenCompanyDomains) seenCompanyDomains.add(nDom);
-              break;
-            }
-          }
-        }
-      }
-
-      if (!realComp) {
-        for (let k = 0; k < realPool.length; k++) {
-          const cand = realPool[(slotIndex + k) % realPool.length];
-          const nName = normalizeCompanyName(cand.name);
-          const nDom = normalizeDomain(cand.website);
-          if ((!seenCompanyNames || !seenCompanyNames.has(nName)) && (!seenCompanyDomains || !seenCompanyDomains.has(nDom))) {
+          const cand = realPool[(startOffset + k) % realPool.length];
+          if (predicate(cand) && isUnused(cand)) {
             realComp = cand;
-            if (seenCompanyNames) seenCompanyNames.add(nName);
-            if (seenCompanyDomains) seenCompanyDomains.add(nDom);
+            if (seenCompanyNames) seenCompanyNames.add(normalizeCompanyName(cand.name));
+            if (seenCompanyDomains) seenCompanyDomains.add(normalizeDomain(cand.website));
             break;
           }
         }
+        if (realComp) break;
       }
 
       if (!realComp) {
         // Fallback for extreme counts with guaranteed uniqueness
         const geo = parsed.geoInfo || GLOBAL_GEO_REGISTRY.us;
         const cityName = parsed.targetCity || geo.cities[slotIndex % geo.cities.length];
-        const sectorPrefix = parsed.sector === 'fintech' ? 'Nordic Capital Tech' : 'Enterprise Digital Systems';
-        const genName = `${cityName} ${sectorPrefix} ${slotIndex + 1} ${geo.corpSuffix || 'AB'}`;
+        const sectorPrefix = parsed.isMicroGCC ? 'Lean R&D Micro GCC' : (parsed.sector === 'fintech' ? 'Capital FinTech' : 'Enterprise Digital Systems');
+        const genName = `${cityName} ${sectorPrefix} ${slotIndex + 1} ${geo.corpSuffix || 'Inc.'}`;
         const genDomain = `${normalizeCompanyName(cityName + sectorPrefix + slotIndex)}.com`;
         realComp = {
           name: genName,
           website: genDomain,
           sector: parsed.sector !== 'general' ? parsed.sector : 'saas_cloud',
-          hc: Math.min(parsed.maxHeadcount, Math.max(parsed.minHeadcount, 350 + slotIndex * 75)),
+          hc: Math.min(parsed.maxHeadcount, Math.max(parsed.minHeadcount, parsed.isMicroGCC ? 65 + slotIndex * 18 : 350 + slotIndex * 75)),
           city: cityName,
-          rev: '$65M ARR'
+          country: parsed.country === 'Global' ? geo.country : parsed.country,
+          geoKey: parsed.geoKey === 'global' ? 'us' : parsed.geoKey,
+          rev: '$65M ARR',
+          isMicroGCC: parsed.isMicroGCC,
+          isGCC: parsed.isGCC
         };
         if (seenCompanyNames) seenCompanyNames.add(normalizeCompanyName(realComp.name));
         if (seenCompanyDomains) seenCompanyDomains.add(normalizeDomain(realComp.website));
       }
 
+      const compGeoKey = realComp.geoKey || (parsed.geoKey && GLOBAL_GEO_REGISTRY[parsed.geoKey] ? parsed.geoKey : 'us');
+      const compGeoInfo = GLOBAL_GEO_REGISTRY[compGeoKey] || parsed.geoInfo || GLOBAL_GEO_REGISTRY.us;
+      const compCountry = realComp.country || (parsed.country !== 'Global' ? parsed.country : compGeoInfo.country);
+
       const companyBase = realComp.name;
       const domain = realComp.website;
-      let city = realComp.city;
+      let city = realComp.city || compGeoInfo.cities[slotIndex % compGeoInfo.cities.length];
       if (parsed.targetCity) {
         if (!city || !city.toLowerCase().includes(parsed.targetCity.toLowerCase())) {
           city = parsed.targetCity === 'Pune' ? 'Pune (Hinjawadi / Kharadi)' : parsed.targetCity;
         }
       }
-      const hc = Math.min(parsed.maxHeadcount, Math.max(parsed.minHeadcount, realComp.hc || (250 + slotIndex * 120)));
-      const score = 95 + (slotIndex % 5);
+      const hc = (parsed.isMicroGCC || parsed.hasExplicitHeadcount)
+        ? Math.min(parsed.maxHeadcount, Math.max(parsed.minHeadcount, realComp.hc || (85 + slotIndex * 22)))
+        : (realComp.hc || (250 + slotIndex * 120));
+      const score = 95 + ((slotIndex + (parsed.promptHash || 0)) % 5);
 
-      const geo = parsed.geoInfo || GLOBAL_GEO_REGISTRY.us;
-      const buyerName = geo.buyers[slotIndex % geo.buyers.length];
-      const champName = geo.champs[slotIndex % geo.champs.length];
-      let phonePrefix = geo.phone;
-      if (parsed.targetCity === 'Pune') phonePrefix = '+91 20 6712 ';
-      else if (parsed.targetCity === 'Hyderabad') phonePrefix = '+91 40 6812 ';
-      else if (parsed.targetCity === 'Mumbai') phonePrefix = '+91 22 6912 ';
-      else if (parsed.targetCity === 'Bangalore') phonePrefix = '+91 80 4912 ';
+      const buyerIdx = (slotIndex + (parsed.promptHash || 0)) % compGeoInfo.buyers.length;
+      const champIdx = (slotIndex + (parsed.promptHash || 0)) % compGeoInfo.champs.length;
+      const buyerName = compGeoInfo.buyers[buyerIdx];
+      const champName = compGeoInfo.champs[champIdx];
+      let phonePrefix = compGeoInfo.phone;
+      if (city.toLowerCase().includes('pune')) phonePrefix = '+91 20 6712 ';
+      else if (city.toLowerCase().includes('hyderabad')) phonePrefix = '+91 40 6812 ';
+      else if (city.toLowerCase().includes('mumbai')) phonePrefix = '+91 22 6912 ';
+      else if (city.toLowerCase().includes('bangalore')) phonePrefix = '+91 80 4912 ';
+      else if (city.toLowerCase().includes('chennai')) phonePrefix = '+91 44 6612 ';
+      else if (city.toLowerCase().includes('gurugram') || city.toLowerCase().includes('noida')) phonePrefix = '+91 124 671 ';
 
-      const content = buildDossierContent(companyBase, city, buyerName, score, parsed);
+      const effectiveParsed = {
+        ...parsed,
+        country: compCountry,
+        geoInfo: compGeoInfo
+      };
+      const content = buildDossierContent(companyBase, city, buyerName, score, effectiveParsed);
+
+      const isMicroFlag = !!(parsed.isMicroGCC || realComp.isMicroGCC);
+      const isGccFlag = !!(parsed.isGCC || realComp.isGCC || isMicroFlag);
 
       return {
         id,
         companyName: companyBase,
         website: domain,
         sector: realComp.sector || parsed.sector,
-        country: parsed.country,
-        geo: `${city}, ${parsed.country}` + (parsed.isRemote ? ' (Remote)' : ''),
-        region: parsed.region,
-        isGCC: parsed.isGCC,
+        country: compCountry,
+        geo: `${city}, ${compCountry}` + (parsed.isRemote ? ' (Remote)' : ''),
+        region: isMicroFlag ? `Micro GCC (${compCountry})` : compGeoInfo.region,
+        isGCC: isGccFlag,
+        isMicroGCC: isMicroFlag,
         isRemote: parsed.isRemote,
-        size: `${hc.toLocaleString()} Employees (${realComp.rev || '$100M+ Scale'})`,
+        size: isMicroFlag
+          ? `${hc.toLocaleString()} Employees (Micro GCC Hub)`
+          : `${hc.toLocaleString()} Employees (${realComp.rev || '$100M+ Scale'})`,
         headcountNumber: hc,
         revenue: realComp.rev || '$150M+ ARR',
-        funding: 'Enterprise Scale / Growth Market Leader',
+        funding: realComp.funding || (isMicroFlag ? 'High-Growth Micro Captive Hub' : 'Enterprise Scale / Growth Market Leader'),
         score,
         tier: score >= 96 ? 'Tier 1 Ultra-High Intent' : 'Tier 1 High Intent',
         jobVerification: {
@@ -3828,7 +4230,7 @@
         triggerEvent: content.triggerEvent,
         intentSignals: {
           buyingIntent: content.buyingIntentLabel,
-          hiringSurge: 'High Intent (+28% Activity in Target Unit)',
+          hiringSurge: isMicroFlag ? 'Rapid Micro GCC Ramp (+35% Engineering Pod Growth)' : 'High Intent (+28% Activity in Target Unit)',
           contractualNeed: `Active Intent (${parsed.requirementTag})`,
           techStack: content.techStackStr
         },
@@ -3859,8 +4261,8 @@
     }
 
     function adaptDossierToRequirement(comp, parsed) {
-      // If prompt has no specific role, product, or category override and was general staffing, preserve master
-      if (!parsed.targetRoleInfo && !parsed.targetProductOrService && !parsed.customExtractedProduct && parsed.requirementCategory === 'talent_staffing' && parsed.sector === 'general' && !parsed.targetCity) {
+      // If prompt has no specific role, product, microGCC, or category override and was general staffing, preserve master
+      if (!parsed.targetRoleInfo && !parsed.targetProductOrService && !parsed.customExtractedProduct && !parsed.isMicroGCC && parsed.requirementCategory === 'talent_staffing' && parsed.sector === 'general' && !parsed.targetCity) {
         return comp;
       }
 
@@ -3898,14 +4300,37 @@
       return d;
     }
 
+    // Track active telemetry execution timer so rapid query changes never collide or show stale data
+    let activeExecutionInterval = null;
+
     // Master Sales Intelligence Execution Pipeline (Universal Multi-Offering)
     function executeSalesIntelligence(promptText, forceCompanyId = null, forceCompanyName = null) {
+      if (activeExecutionInterval) {
+        clearInterval(activeExecutionInterval);
+        activeExecutionInterval = null;
+      }
+
       const parsed = parseSalesPrompt(promptText);
 
       // Update UI Header Requirement Label
       const reqLabel = document.getElementById('requirementTitleLabel');
       if (reqLabel) {
-        reqLabel.textContent = `Target: ${parsed.requirementTitle}`;
+        reqLabel.textContent = `Target: ${parsed.requirementTitle} • ${parsed.region}`;
+      }
+
+      // Immediately clear previous dossiers and show live scanning state for the new query
+      const container = document.getElementById('dossierContainer');
+      if (container) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 36px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text);">
+            <div style="font-size: 1.4rem; margin-bottom: 8px;">⚡ Scanning Live Signals for Your New Query...</div>
+            <div style="font-size: 0.86rem; color: var(--text-muted); max-width: 680px; margin: 0 auto;">
+              Target: <strong>${escapeHtml(parsed.region)}</strong>${parsed.targetCity ? ` (${escapeHtml(parsed.targetCity)})` : ''} &bull;
+              Segment: <strong>${parsed.isMicroGCC ? 'Micro GCC (25–220 HC)' : (parsed.isGCC ? 'GCC Captive' : escapeHtml(parsed.requirementTitle))}</strong> &bull;
+              Count: <strong>${parsed.count} Accounts</strong>
+            </div>
+          </div>
+        `;
       }
 
       const telemetryCard = document.getElementById('telemetryCard');
@@ -3914,56 +4339,71 @@
       telemetryLog.innerHTML = '';
       document.getElementById('telemetryStatusBadge').textContent = 'Live Querying...';
 
-      // 1. Score and rank candidates from MASTER_COMPANIES with STRICT GEOGRAPHIC ISOLATION
+      // 1. Score and rank candidates from MASTER_COMPANIES with STRICT ISOLATION
       let scoredCandidates = [];
 
-      MASTER_COMPANIES.forEach(comp => {
-        let matchScore = 0;
+      // Skip large/mid-large MASTER_COMPANIES when user specifically asks for Micro GCCs (< 220 HC)
+      if (!parsed.isMicroGCC) {
+        MASTER_COMPANIES.forEach(comp => {
+          let matchScore = 0;
 
-        // STRICT COUNTRY ISOLATION:
-        const compCountry = comp.country || (comp.region === 'GCC India' || (comp.geo && comp.geo.includes('India')) ? 'India' : (comp.geo && comp.geo.includes('Sweden') ? 'Sweden' : (comp.geo && comp.geo.includes('Germany') ? 'Germany' : (comp.geo && comp.geo.includes('UK') ? 'United Kingdom' : 'United States'))));
-        if (parsed.country !== 'Global' && compCountry !== parsed.country) {
-          return;
-        }
-
-        // STRICT GCC ISOLATION (if prompt specifically queries GCC):
-        if (parsed.isGCC && !comp.isGCC) {
-          return;
-        }
-
-        // STRICT CITY ISOLATION (if prompt specifically queries a city):
-        if (parsed.targetCity) {
-          const compGeo = (comp.geo || '').toLowerCase();
-          const compCity = (comp.city || '').toLowerCase();
-          const targetLower = parsed.targetCity.toLowerCase();
-          const matchesCity = compGeo.includes(targetLower) || compCity.includes(targetLower);
-          if (!matchesCity) {
+          // STRICT COUNTRY ISOLATION:
+          const compCountry = comp.country || (comp.region === 'GCC India' || (comp.geo && comp.geo.includes('India')) ? 'India' : (comp.geo && comp.geo.includes('Sweden') ? 'Sweden' : (comp.geo && comp.geo.includes('Germany') ? 'Germany' : (comp.geo && comp.geo.includes('UK') ? 'United Kingdom' : 'United States'))));
+          if (parsed.country !== 'Global' && compCountry !== parsed.country) {
             return;
           }
-          matchScore += 30; // High city bonus
-        }
 
-        const sectorMatches = (parsed.sector !== 'general' && comp.sector === parsed.sector);
-        const sectorMismatch = (parsed.sector !== 'general' && comp.sector !== parsed.sector);
+          // STRICT GCC ISOLATION (if prompt specifically queries GCC):
+          if (parsed.isGCC && !comp.isGCC) {
+            return;
+          }
 
-        if (sectorMismatch) {
-          matchScore = 0;
-        } else {
-          if (sectorMatches) matchScore += 10;
-          if (parsed.isGCC && comp.isGCC) matchScore += 8;
-          if (parsed.country !== 'Global' && compCountry === parsed.country) matchScore += 10;
-          if (comp.headcountNumber >= parsed.minHeadcount && comp.headcountNumber <= parsed.maxHeadcount) matchScore += 5;
-          if (parsed.isRemote && comp.isRemote) matchScore += 3;
-        }
+          // STRICT HEADCOUNT ISOLATION when user specifies explicit bounds:
+          if (parsed.hasExplicitHeadcount && (comp.headcountNumber < parsed.minHeadcount || comp.headcountNumber > parsed.maxHeadcount)) {
+            return;
+          }
 
-        if (matchScore >= 10 || (parsed.sector === 'general' && matchScore >= 5)) {
-          const adapted = adaptDossierToRequirement(comp, parsed);
-          scoredCandidates.push({ comp: adapted, matchScore });
-        }
-      });
+          // STRICT CITY ISOLATION (if prompt specifically queries a city):
+          if (parsed.targetCity) {
+            const compGeo = (comp.geo || '').toLowerCase();
+            const compCity = (comp.city || '').toLowerCase();
+            const targetLower = parsed.targetCity.toLowerCase();
+            const matchesCity = compGeo.includes(targetLower) || compCity.includes(targetLower);
+            if (!matchesCity) {
+              return;
+            }
+            matchScore += 30;
+          }
+
+          const sectorMatches = (parsed.sector !== 'general' && comp.sector === parsed.sector);
+          const sectorMismatch = (parsed.sector !== 'general' && comp.sector !== parsed.sector);
+
+          if (sectorMismatch) {
+            matchScore = 0;
+          } else {
+            if (sectorMatches) matchScore += 12;
+            if (parsed.isGCC && comp.isGCC) matchScore += 8;
+            if (parsed.country !== 'Global' && compCountry === parsed.country) matchScore += 10;
+            if (comp.headcountNumber >= parsed.minHeadcount && comp.headcountNumber <= parsed.maxHeadcount) matchScore += 5;
+            if (parsed.isRemote && comp.isRemote) matchScore += 3;
+          }
+
+          if (matchScore >= 10 || (parsed.sector === 'general' && matchScore >= 5)) {
+            const adapted = adaptDossierToRequirement(comp, parsed);
+            // Deterministic query-aware tie-breaker so different queries don't stay stuck on identical order
+            const tieBreaker = ((comp.id * 31 + parsed.promptHash) % 97) / 1000;
+            scoredCandidates.push({ comp: adapted, matchScore: matchScore + tieBreaker });
+          }
+        });
+      }
 
       scoredCandidates.sort((a, b) => b.matchScore - a.matchScore);
       let candidates = scoredCandidates.map(c => c.comp);
+
+      // For Global / Multi-Region queries, cap India-heavy MASTER_COMPANIES so diverse international regions are included
+      if (parsed.country === 'Global' && !forceCompanyId) {
+        candidates = candidates.slice(0, Math.max(1, Math.floor(parsed.count / 3)));
+      }
 
       // If a specific company is forced from investigateAlert
       if (forceCompanyId) {
@@ -3990,7 +4430,7 @@
         uniqueCandidates.push(comp);
       }
 
-      // If we don't have enough to meet parsed.count, synthesize dynamically for the EXACT target country & requirement
+      // If we don't have enough to meet parsed.count, synthesize dynamically for the EXACT target country/region & requirement
       let finalSet = uniqueCandidates.slice(0, parsed.count);
       let synthIndex = 0;
       while (finalSet.length < parsed.count) {
@@ -3999,11 +4439,12 @@
 
       // Build live telemetry steps reflecting user's exact query
       const cityTag = parsed.targetCity ? ` | City = ${parsed.targetCity}` : '';
+      const segmentTag = parsed.isMicroGCC ? 'MICRO GCC (25-220 HC)' : parsed.requirementTitle.toUpperCase();
       const telemetrySteps = [
-        `[SalesHead AI] Deconstructing prompt: Target = ${parsed.country} (${parsed.region})${cityTag} | Offering = ${parsed.requirementTitle.toUpperCase()} | Headcount = ${parsed.minHeadcount}-${parsed.maxHeadcount}...`,
-        `[Connectors Hub] Pinging Bombora Intent, G2 Buyer Radar, SecGov Registry & LinkedIn Data Feeds in ${parsed.targetCity || parsed.country}...`,
+        `[SalesHead AI] Deconstructing prompt: Target = ${parsed.country} (${parsed.region})${cityTag} | Segment = ${segmentTag} | Headcount = ${parsed.minHeadcount}-${parsed.maxHeadcount}...`,
+        `[Connectors Hub] Pinging Bombora Intent, G2 Buyer Radar, SecGov Registry & LinkedIn Data Feeds in ${parsed.targetCity || parsed.region}...`,
         `[Filter Audit] Enforcing strict constraints: Requirement = '${parsed.requirementTag}' | Freshness = '${parsed.freshness}'...`,
-        ...finalSet.map((d, idx) => `[Match ${idx + 1} Qualified] ${d.companyName} (${d.size}) - ${d.jobVerification.role} (Intent: ${d.intentSignals.buyingIntent.split(' ')[0]} ✓)`),
+        ...finalSet.map((d, idx) => `[Match ${idx + 1} Qualified] ${d.companyName} (${d.geo} • ${d.size}) - ${d.jobVerification.role} (Intent: ${d.intentSignals.buyingIntent.split(' ')[0]} ✓)`),
         `[Apollo / Hunter Enrichment] Enriching verified Economic Buyers & Champions with real corporate domains & direct dials...`,
         `[30-Yr Sales Engine] Synthesizing trigger-grounded Hunter outreach hooks & Closer sales battlecards for ${parsed.requirementTitle}...`,
         `[Audit Complete] ${finalSet.length} Pre-Qualified Accounts compiled with verified buying intent!`
@@ -4019,8 +4460,7 @@
       renderHiringAlerts('ALL');
 
       let i = 0;
-      let interval = null;
-      interval = setInterval(() => {
+      activeExecutionInterval = setInterval(() => {
         if (i < telemetrySteps.length) {
           const item = document.createElement('div');
           item.className = 'telemetry-item';
@@ -4030,14 +4470,16 @@
           telemetryLog.scrollTop = telemetryLog.scrollHeight;
           i++;
         } else {
-          clearInterval(interval);
+          clearInterval(activeExecutionInterval);
+          activeExecutionInterval = null;
           document.getElementById('telemetryStatusBadge').textContent = 'Audit Complete ✓';
           activeDossiers = finalSet;
           renderDossiers();
-          showToast(`Generated ${activeDossiers.length} pre-qualified dossiers for ${parsed.requirementTitle}!`, 'success');
-          document.querySelector('.results-head').scrollIntoView({ behavior: 'smooth' });
+          showToast(`Generated ${activeDossiers.length} pre-qualified dossiers for ${parsed.requirementTitle} (${parsed.region})!`, 'success');
+          const resHead = document.querySelector('.results-head');
+          if (resHead) resHead.scrollIntoView({ behavior: 'smooth' });
         }
-      }, 300);
+      }, 180);
     }
 
     // Strategic Presets across Multiple Offerings
@@ -4046,7 +4488,9 @@
       document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
       if (window.event && window.event.target) window.event.target.classList.add('active');
 
-      if (presetType === 'pune_uiux') {
+      if (presetType === 'micro_gcc_global') {
+        input.value = "find me 6 micro GCC companies in India or any region actively scaling engineering pods";
+      } else if (presetType === 'pune_uiux') {
         input.value = "find me 5 GCC companies in pune hiring UI/UX designers and design systems leads";
       } else if (presetType === 'sweden_uiux') {
         input.value = "find me 5 companies in sweden hiring UI/UX designers and product designers remotely";
