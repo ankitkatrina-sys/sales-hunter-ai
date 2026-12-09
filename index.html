@@ -3996,8 +3996,8 @@
       const seed = computePromptHash(`${dossier.companyName}|${domain}|dm`);
       const idOffset = typeof dossier.id === 'number' ? (dossier.id * 3) : 0;
       const pickedNames = [];
-      for (let i = 0; i < namePool.length * 2 && pickedNames.length < 4; i++) {
-        const candidate = namePool[(seed + idOffset + i * 5) % namePool.length];
+      for (let i = 0; i < namePool.length && pickedNames.length < 4; i++) {
+        const candidate = namePool[(seed + idOffset + i) % namePool.length];
         if (!existingNames.has(candidate.toLowerCase()) && !pickedNames.includes(candidate)) {
           pickedNames.push(candidate);
         }
