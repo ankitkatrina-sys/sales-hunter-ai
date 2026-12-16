@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-16T06:50:00.000Z",
+  "users": [
+    {
+      "id": "u-admin",
+      "name": "Owner / Super Admin",
+      "email": "admin@saleshead.ai",
+      "company": "SalesHead Executive",
+      "status": "approved",
+      "isAdmin": true,
+      "approvedAt": "2026-11-23T00:00:00.000Z"
+    }
+  ]
+}
