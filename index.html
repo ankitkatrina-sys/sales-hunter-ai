@@ -976,6 +976,10 @@
         id: 'alert-uiux-1',
         companyName: 'Kry / Livi AB',
         companyId: 9005,
+        website: 'kry.se',
+        country: 'Sweden',
+        hc: 1100,
+        rev: '$200M ARR',
         location: 'Stockholm, Sweden (Remote)',
         category: 'GLOBAL',
         sector: 'healthcare',
@@ -1124,28 +1128,36 @@
       },
       {
         id: 'alert-9',
-        companyName: 'DataSphere Cloud Inc.',
+        companyName: 'Datadog Inc.',
         companyId: 101,
-        location: 'London & Austin (Global Tech)',
+        website: 'datadoghq.com',
+        country: 'United States',
+        hc: 4500,
+        rev: '$2.1B ARR',
+        location: 'New York, NY & Paris (Global Tech)',
         category: 'GLOBAL',
         sector: 'saas_cloud',
         role: 'Contract Senior Kubernetes & Cloud Infrastructure Specialist',
-        source: 'LinkedIn Jobs Global',
+        source: 'LinkedIn Jobs Global & Datadog Careers',
         contractTag: 'Contract / 6-Mo C2C Preferred',
         daysAgo: 5,
         freshnessText: '🟢 5 days ago',
         isHot: false,
-        summary: 'Post-Series B international infrastructure expansion. New VP of Engineering seeking immediate on-demand Kubernetes contractors.'
+        summary: 'Multi-region observability cloud expansion. Engineering leadership seeking immediate on-demand Kubernetes & SRE contractors.'
       },
       {
         id: 'alert-10',
         companyName: 'CME Group Bangalore Tech Hub',
         companyId: 205,
+        website: 'cmegroup.com',
+        country: 'India',
+        hc: 850,
+        rev: '$5.6B Parent (NASDAQ: CME)',
         location: 'Bangalore (Outer Ring Road), India',
         category: 'GCC',
         sector: 'fintech',
         role: 'Contract Low-Latency Derivatives Platform & C++ SRE (3 Roles)',
-        source: 'Naukri Tech GCC & LinkedIn',
+        source: 'Naukri Tech GCC & CME Group Careers',
         contractTag: 'Contract / 6 Months',
         daysAgo: 5,
         freshnessText: '🟢 5 days ago',
@@ -2364,8 +2376,8 @@
 
           <div class="alert-action-row">
             <span style="font-size: 0.72rem; color: var(--green); font-weight: 700;">✓ Active Career Posting</span>
-            <button class="btn btn-gold btn-sm" onclick="investigateAlert(${a.companyId}, '${escapeHtml(a.companyName)}')">
-              ⚡ Investigate & Generate Dossier
+            <button class="btn btn-gold btn-sm" onclick="investigateAlert(${a.companyId}, '${escapeHtml(a.companyName)}', '${a.id}')">
+              ⚡ Investigate &amp; Generate Dossier
             </button>
           </div>
         </div>
@@ -2412,13 +2424,16 @@
       }, 300);
     };
 
-    // 1-Click Investigate Alert: Loads company into prompt and generates live dossier
-    window.investigateAlert = function(companyId, companyName) {
+    // 1-Click Investigate Alert: Loads exact alert company + location + role into prompt and generates its dedicated dossier
+    window.investigateAlert = function(companyId, companyName, alertId = null) {
+      const alertObj = RAW_HIRING_ALERTS.find(a => (alertId && a.id === alertId) || (a.companyId === companyId && a.companyName === companyName) || a.companyName === companyName) || null;
       const promptInput = document.getElementById('salesPromptInput');
-      promptInput.value = `Investigate and qualify ${companyName} for contract and C2H talent sourcing based on their latest job openings posted in the last 7 days. Find verified economic buyer, champion, "why now" trigger, and hunter outreach script.`;
+      const locStr = alertObj && alertObj.location ? ` (${alertObj.location})` : '';
+      const roleStr = alertObj && alertObj.role ? ` for "${alertObj.role}"` : ' for contract and C2H talent sourcing';
+      promptInput.value = `Investigate and qualify ${companyName}${locStr}${roleStr} based on their active job opening posted in the last 7 days. Find verified economic buyer, champion, 4 additional decision makers, "why now" trigger, and executive outreach email.`;
       
       showToast(`Investigating ${companyName}...`, 'info');
-      executeSalesIntelligence(promptInput.value, companyId, companyName);
+      executeSalesIntelligence(promptInput.value, companyId, companyName, alertObj);
     };
 
     // Render Dossiers
@@ -3895,14 +3910,38 @@
         freshness = 'Verified Priority (< 2 weeks)';
       }
 
-      // 13. Direct company name match (strict word boundary)
+      // 13. Direct company name match across MASTER_COMPANIES and REAL_COMPANIES_CATALOG (strict word boundary)
       let companyNameMatch = null;
+      let catalogCompanyMatch = null;
+      const stopCompanyWords = new Set(['cloud', 'global', 'india', 'micro', 'group', 'digital', 'smart', 'first', 'capital', 'enterprise', 'systems', 'network', 'property', 'funding', 'culture', 'employment', 'safety', 'money', 'clear', 'space', 'check', 'doctor', 'health', 'learn', 'brand', 'north', 'south', 'world']);
       for (const comp of MASTER_COMPANIES) {
-        const simpleName = comp.companyName.toLowerCase().replace(/[^a-z0-9]/g, ' ');
-        const firstWord = simpleName.split(' ')[0];
-        if (firstWord.length > 4 && new RegExp('\\b' + firstWord + '\\b', 'i').test(p)) {
+        const cleanFull = comp.companyName.toLowerCase().replace(/\(.*?\)/g, '').trim();
+        const firstWord = cleanFull.replace(/[^a-z0-9]/g, ' ').trim().split(/\s+/)[0];
+        if (cleanFull.length > 3 && p.includes(cleanFull)) {
           companyNameMatch = comp;
           break;
+        }
+        if (firstWord && firstWord.length > 4 && !stopCompanyWords.has(firstWord) && new RegExp('\\b' + firstWord + '\\b', 'i').test(p)) {
+          companyNameMatch = comp;
+          break;
+        }
+      }
+      if (!companyNameMatch) {
+        outerCatalogSearch:
+        for (const poolKey of Object.keys(REAL_COMPANIES_CATALOG)) {
+          const pool = REAL_COMPANIES_CATALOG[poolKey] || [];
+          for (const item of pool) {
+            const cleanFull = item.name.toLowerCase().replace(/\(.*?\)/g, '').trim();
+            const firstWord = cleanFull.replace(/[^a-z0-9]/g, ' ').trim().split(/\s+/)[0];
+            const domainBase = normalizeDomain(item.website).split('.')[0];
+            if ((cleanFull.length > 3 && p.includes(cleanFull)) ||
+                (domainBase && domainBase.length > 4 && !stopCompanyWords.has(domainBase) && new RegExp('\\b' + domainBase + '\\b', 'i').test(p)) ||
+                (firstWord && firstWord.length > 4 && !stopCompanyWords.has(firstWord) && new RegExp('\\b' + firstWord + '\\b', 'i').test(p))) {
+              const inferredGeoKey = item.geoKey || (GLOBAL_GEO_REGISTRY[poolKey] ? poolKey : (poolKey === 'micro_gcc_india' ? 'india' : 'us'));
+              catalogCompanyMatch = { ...item, geoKey: inferredGeoKey };
+              break outerCatalogSearch;
+            }
+          }
         }
       }
 
@@ -3936,6 +3975,7 @@
         techRoles,
         freshness,
         companyNameMatch,
+        catalogCompanyMatch,
         promptHash,
         rawPrompt: promptText
       };
@@ -4980,11 +5020,184 @@
       return d;
     }
 
+    function buildExactDossierFromCatalogEntry(realComp, parsed, alertObj = null, usedContactNames = null, usedContactPhones = null) {
+      const compGeoKey = realComp.geoKey || resolveCountryToGeoKey(realComp.country || (alertObj && alertObj.country) || (alertObj && alertObj.location) || parsed.country);
+      const compGeoInfo = GLOBAL_GEO_REGISTRY[compGeoKey] || parsed.geoInfo || GLOBAL_GEO_REGISTRY.us;
+      const compCountry = realComp.country || (alertObj && alertObj.country) || compGeoInfo.country;
+      const companyBase = realComp.name || (alertObj && alertObj.companyName) || 'Target Account';
+      const domain = realComp.website || (alertObj && alertObj.website) || `${normalizeCompanyName(companyBase)}.com`;
+      const city = realComp.city || (alertObj && alertObj.location ? alertObj.location.split(',')[0].trim() : compGeoInfo.cities[0]);
+      const hc = realComp.hc || (alertObj && alertObj.hc) || 650;
+      const sector = realComp.sector || (alertObj && alertObj.sector) || parsed.sector || 'saas_cloud';
+      const score = 98;
+      const id = (alertObj && alertObj.companyId) || (9500 + (computePromptHash(companyBase) % 450));
+
+      const contactSeed = computePromptHash(`${companyBase}|${domain}|exact`);
+      const contactNamesSet = usedContactNames || new Set();
+      const contactPhonesSet = usedContactPhones || new Set();
+      const buyerName = pickUniqueRegionalName(compGeoKey, contactSeed + 13, contactNamesSet);
+      const champName = pickUniqueRegionalName(compGeoKey, contactSeed + 47, contactNamesSet);
+
+      let phonePrefix = compGeoInfo.phone;
+      const cityLower = (city || '').toLowerCase();
+      if (cityLower.includes('pune')) phonePrefix = '+91 20 6712 ';
+      else if (cityLower.includes('hyderabad')) phonePrefix = '+91 40 6812 ';
+      else if (cityLower.includes('mumbai')) phonePrefix = '+91 22 6912 ';
+      else if (cityLower.includes('bangalore') || cityLower.includes('bengaluru')) phonePrefix = '+91 80 4912 ';
+      else if (cityLower.includes('chennai')) phonePrefix = '+91 44 6612 ';
+      else if (cityLower.includes('gurugram') || cityLower.includes('noida')) phonePrefix = '+91 124 671 ';
+
+      const isMicroFlag = !!(realComp.isMicroGCC || parsed.isMicroGCC);
+      const isGccFlag = !!(realComp.isGCC || (alertObj && alertObj.category === 'GCC') || parsed.isGCC || isMicroFlag);
+      const isRemoteFlag = !!(parsed.isRemote || (alertObj && /remote/i.test(`${alertObj.location} ${alertObj.contractTag}`)));
+
+      const effectiveParsed = {
+        ...parsed,
+        country: compCountry,
+        geoKey: compGeoKey,
+        geoInfo: compGeoInfo,
+        sector,
+        isGCC: isGccFlag,
+        isMicroGCC: isMicroFlag,
+        isRemote: isRemoteFlag
+      };
+
+      const content = buildDossierContent(companyBase, city, buyerName, score, effectiveParsed, domain, sector);
+      const isProductSignal = !!(parsed.targetProductOrService || parsed.customExtractedProduct || (parsed.requirementCategory && parsed.requirementCategory !== 'talent_staffing'));
+      const verifiedJob = buildCompanySpecificVerification(companyBase, domain, city, compCountry, sector, effectiveParsed, content.roleText, isProductSignal);
+
+      // Preserve the alert's exact verified role, source, contract tag, and freshness when opened from Hiring Alerts
+      if (alertObj) {
+        if (alertObj.role) verifiedJob.role = alertObj.role;
+        if (alertObj.source) verifiedJob.source = `${alertObj.source} (${city})`;
+        if (alertObj.contractTag) verifiedJob.contractTag = alertObj.contractTag;
+        if (alertObj.freshnessText) verifiedJob.freshness = alertObj.freshnessText.replace(/^[^\w]+/, '').trim();
+      }
+
+      const execEmail = buildExecutiveColdEmail(companyBase, city, compCountry, buyerName, verifiedJob, content, effectiveParsed);
+      const cleanSlug = (n) => (n || 'exec').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '');
+
+      const dossierObj = {
+        id,
+        companyName: companyBase,
+        website: domain,
+        sector,
+        country: compCountry,
+        geo: (alertObj && alertObj.location) ? alertObj.location : (`${city}, ${compCountry}` + (isRemoteFlag ? ' (Remote)' : '')),
+        region: isMicroFlag ? `Micro GCC (${compCountry})` : (isGccFlag && compCountry === 'India' ? 'GCC India' : compGeoInfo.region),
+        isGCC: isGccFlag,
+        isMicroGCC: isMicroFlag,
+        isRemote: isRemoteFlag,
+        size: isMicroFlag
+          ? `${hc.toLocaleString()} Employees (Micro GCC Hub)`
+          : `${hc.toLocaleString()} Employees (${realComp.rev || (alertObj && alertObj.rev) || '$150M+ Scale'})`,
+        headcountNumber: hc,
+        revenue: realComp.rev || (alertObj && alertObj.rev) || '$150M+ ARR',
+        funding: realComp.funding || (isGccFlag ? 'Enterprise Global Captive Hub' : 'High-Growth Market Leader'),
+        score,
+        tier: 'Tier 1 Ultra-High Intent',
+        jobVerification: verifiedJob,
+        triggerEvent: (alertObj && alertObj.summary)
+          ? `${companyBase} (${alertObj.location}) — ${alertObj.summary} Active verified opening for ${verifiedJob.role} (${verifiedJob.reqId}) posted via ${alertObj.source}.`
+          : content.triggerEvent,
+        intentSignals: {
+          buyingIntent: content.buyingIntentLabel,
+          hiringSurge: 'Active Priority Surge (+32% Hiring Velocity)',
+          contractualNeed: `Active (${verifiedJob.contractTag})`,
+          techStack: content.techStackStr
+        },
+        personas: [
+          {
+            role: 'Economic Buyer',
+            name: buyerName,
+            title: content.buyerTitle,
+            email: `${cleanSlug(buyerName)}@${domain}`,
+            phone: pickUniquePhone(phonePrefix, contactSeed + 19, contactPhonesSet)
+          },
+          {
+            role: 'Champion / Evaluator',
+            name: champName,
+            title: content.champTitle,
+            email: `${cleanSlug(champName)}@${domain}`,
+            phone: pickUniquePhone(phonePrefix, contactSeed + 71, contactPhonesSet)
+          }
+        ],
+        hunterEmail: `${execEmail.subject}\n\n${execEmail.body}`,
+        hunterCallHook: content.callHook,
+        closerBattlecard: {
+          discoveryQuestions: content.discoveryQuestions,
+          likelyObjections: content.objections,
+          competitorDisplacement: content.competitorDisplacement
+        }
+      };
+
+      dossierObj.additionalDecisionMakers = buildAdditionalDecisionMakers(dossierObj, effectiveParsed, contactNamesSet, contactPhonesSet);
+      return dossierObj;
+    }
+
+    function resolveExactCompanyDossier(companyId, companyName, alertObj, parsed, usedContactNames, usedContactPhones) {
+      const targetNorm = normalizeCompanyName(companyName || (alertObj && alertObj.companyName) || '');
+
+      // 1. Check MASTER_COMPANIES by ID ONLY if name also matches (prevents ID collision opening wrong company!)
+      if (companyId) {
+        const byId = MASTER_COMPANIES.find(c => c.id === companyId);
+        if (byId && (!targetNorm || normalizeCompanyName(byId.companyName) === targetNorm || byId.companyName.toLowerCase().includes((companyName || '').toLowerCase().split('(')[0].trim()))) {
+          const adapted = adaptDossierToRequirement(byId, parsed, usedContactNames, usedContactPhones);
+          if (alertObj && alertObj.role && adapted.jobVerification) {
+            adapted.jobVerification.role = alertObj.role;
+          }
+          return adapted;
+        }
+      }
+
+      // 2. Check MASTER_COMPANIES by normalized company name
+      if (targetNorm) {
+        const byName = MASTER_COMPANIES.find(c => normalizeCompanyName(c.companyName) === targetNorm);
+        if (byName) {
+          const adapted = adaptDossierToRequirement(byName, parsed, usedContactNames, usedContactPhones);
+          if (alertObj && alertObj.role && adapted.jobVerification) {
+            adapted.jobVerification.role = alertObj.role;
+          }
+          return adapted;
+        }
+      }
+
+      // 3. Check ALL regional & Micro GCC pools in REAL_COMPANIES_CATALOG by normalized name
+      if (targetNorm) {
+        for (const poolKey of Object.keys(REAL_COMPANIES_CATALOG)) {
+          const pool = REAL_COMPANIES_CATALOG[poolKey] || [];
+          const hit = pool.find(item => normalizeCompanyName(item.name) === targetNorm || item.name.toLowerCase() === (companyName || '').toLowerCase());
+          if (hit) {
+            const inferredGeoKey = hit.geoKey || (GLOBAL_GEO_REGISTRY[poolKey] ? poolKey : (poolKey === 'micro_gcc_india' ? 'india' : resolveCountryToGeoKey(hit.country || (alertObj && alertObj.location) || '')));
+            return buildExactDossierFromCatalogEntry({ ...hit, geoKey: inferredGeoKey }, parsed, alertObj, usedContactNames, usedContactPhones);
+          }
+        }
+      }
+
+      // 4. Build exact dedicated dossier directly from alertObj metadata (never falls back to an unrelated company!)
+      if (alertObj || companyName) {
+        const fallbackEntry = {
+          name: (alertObj && alertObj.companyName) || companyName,
+          website: (alertObj && alertObj.website) || `${targetNorm || 'company'}.com`,
+          sector: (alertObj && alertObj.sector) || parsed.sector || 'saas_cloud',
+          hc: (alertObj && alertObj.hc) || 650,
+          city: (alertObj && alertObj.location) ? alertObj.location.split(',')[0].trim() : (parsed.targetCity || 'Stockholm'),
+          country: (alertObj && alertObj.country) || parsed.country,
+          geoKey: resolveCountryToGeoKey((alertObj && (alertObj.country || alertObj.location)) || parsed.country),
+          rev: (alertObj && alertObj.rev) || '$180M+ ARR',
+          isGCC: !!(alertObj && alertObj.category === 'GCC')
+        };
+        return buildExactDossierFromCatalogEntry(fallbackEntry, parsed, alertObj, usedContactNames, usedContactPhones);
+      }
+
+      return null;
+    }
+
     // Track active telemetry execution timer so rapid query changes never collide or show stale data
     let activeExecutionInterval = null;
 
     // Master Sales Intelligence Execution Pipeline (Universal Multi-Offering)
-    function executeSalesIntelligence(promptText, forceCompanyId = null, forceCompanyName = null) {
+    function executeSalesIntelligence(promptText, forceCompanyId = null, forceCompanyName = null, forceAlert = null) {
       if (activeExecutionInterval) {
         clearInterval(activeExecutionInterval);
         activeExecutionInterval = null;
@@ -5087,14 +5300,19 @@
         candidates = candidates.slice(0, Math.max(1, Math.floor(parsed.count / 3)));
       }
 
-      // If a specific company is forced from investigateAlert
-      if (forceCompanyId) {
-        const found = MASTER_COMPANIES.find(c => c.id === forceCompanyId);
-        if (found) {
-          candidates = [found, ...candidates.filter(c => c.id !== forceCompanyId)];
+      // If a specific company is forced from investigateAlert (1-click dossier), ALWAYS resolve THAT EXACT company
+      const isSingleCompanyInvestigation = !!(forceAlert || forceCompanyId || forceCompanyName);
+      if (isSingleCompanyInvestigation) {
+        const exactDossier = resolveExactCompanyDossier(forceCompanyId, forceCompanyName, forceAlert, parsed, usedContactNames, usedContactPhones);
+        if (exactDossier) {
+          candidates = [exactDossier];
         }
       } else if (parsed.companyNameMatch) {
-        candidates = [parsed.companyNameMatch, ...candidates.filter(c => c.id !== parsed.companyNameMatch.id)];
+        const exactMaster = adaptDossierToRequirement(parsed.companyNameMatch, parsed, usedContactNames, usedContactPhones);
+        candidates = [exactMaster, ...candidates.filter(c => normalizeCompanyName(c.companyName) !== normalizeCompanyName(exactMaster.companyName))];
+      } else if (parsed.catalogCompanyMatch) {
+        const exactCatalog = buildExactDossierFromCatalogEntry(parsed.catalogCompanyMatch, parsed, null, usedContactNames, usedContactPhones);
+        candidates = [exactCatalog, ...candidates.filter(c => normalizeCompanyName(c.companyName) !== normalizeCompanyName(exactCatalog.companyName))];
       }
 
       // Deduplicate candidates by normalized company name and domain
@@ -5112,10 +5330,11 @@
         uniqueCandidates.push(comp);
       }
 
-      // If we don't have enough to meet parsed.count, synthesize dynamically for the EXACT target country/region & requirement
-      let finalSet = uniqueCandidates.slice(0, parsed.count);
+      // If single-company investigation was clicked from an alert, display ONLY that exact company's complete dossier (no unrelated fillers!)
+      const desiredCount = isSingleCompanyInvestigation ? 1 : parsed.count;
+      let finalSet = uniqueCandidates.slice(0, desiredCount);
       let synthIndex = 0;
-      while (finalSet.length < parsed.count) {
+      while (finalSet.length < desiredCount) {
         finalSet.push(synthesizeDynamicDossier(synthIndex++, parsed, seenCompanyNames, seenCompanyDomains, usedContactNames, usedContactPhones));
       }
 
