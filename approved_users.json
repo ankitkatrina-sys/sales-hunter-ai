@@ -1,15 +1,26 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T06:50:00.000Z",
+  "updatedAt": "2026-12-16T06:59:57.314Z",
   "users": [
     {
       "id": "u-admin",
       "name": "Owner / Super Admin",
       "email": "admin@saleshead.ai",
       "company": "SalesHead Executive",
+      "pwHash": "cca8e96b26bfb84ebba7ce3658336f67467ddeea2a2953e03a9e806fcabbfd55",
       "status": "approved",
       "isAdmin": true,
       "approvedAt": "2026-11-23T00:00:00.000Z"
+    },
+    {
+      "id": "u-1797404397312",
+      "name": "Neha Singh",
+      "email": "neha.singh@bombaydc.com",
+      "company": "BOMBAYDC",
+      "pwHash": "729369ef74952fdd80f71efb02a32f9f4acf4c6484d5787e6561e28e2800aeba",
+      "status": "approved",
+      "isAdmin": false,
+      "approvedAt": "2026-12-16T06:59:57.312Z"
     }
   ]
 }
