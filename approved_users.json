@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T10:49:03.343Z",
+  "updatedAt": "2026-12-17T10:52:42.084Z",
   "users": [
     {
       "id": "u-admin",
@@ -21,6 +21,16 @@
       "status": "approved",
       "isAdmin": false,
       "approvedAt": "2026-12-16T06:59:57.312Z"
+    },
+    {
+      "id": "u-1797504762081",
+      "name": "Arpita Joshi",
+      "email": "arpita.joshi@bombaydc.com",
+      "company": "BombayDC",
+      "pwHash": "ea6e1a39d66e32cff6a987b5633ca49c0324ddf2db4d3fb1a9e5ddecc9dd85fc",
+      "status": "approved",
+      "isAdmin": false,
+      "approvedAt": "2026-12-17T10:52:42.081Z"
     }
   ]
 }
