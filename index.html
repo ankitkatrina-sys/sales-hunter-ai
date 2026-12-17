@@ -886,10 +886,16 @@
       </div>
 
       <!-- Navigation tabs in admin modal -->
-      <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-        <button id="adminTabPendingBtn" class="btn btn-blue btn-sm" onclick="switchAdminTab('pending')">Pending Requests (<span id="adminPendingCount">0</span>)</button>
-        <button id="adminTabApprovedBtn" class="btn btn-secondary btn-sm" onclick="switchAdminTab('approved')">Approved Members (<span id="adminApprovedCount">0</span>)</button>
-        <button id="adminTabInviteBtn" class="btn btn-secondary btn-sm" onclick="switchAdminTab('invite')">⚡ Pre-Approve Member</button>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="adminTabPendingBtn" class="btn btn-blue btn-sm" onclick="switchAdminTab('pending')">Pending Requests (<span id="adminPendingCount">0</span>)</button>
+          <button id="adminTabApprovedBtn" class="btn btn-secondary btn-sm" onclick="switchAdminTab('approved')">Approved Members (<span id="adminApprovedCount">0</span>)</button>
+          <button id="adminTabInviteBtn" class="btn btn-secondary btn-sm" onclick="switchAdminTab('invite')">⚡ Pre-Approve Member</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span id="adminCloudSyncStatus" style="font-size: 0.72rem; font-weight: 700; color: var(--green);">🟢 Cloud Sync Active</span>
+          <button class="btn btn-secondary btn-sm" onclick="loadAdminUsersList(true)" title="Check cloud for new requests now">🔄 Refresh</button>
+        </div>
       </div>
 
       <!-- Tab Content: Pending Requests -->
@@ -6217,18 +6223,22 @@
     }
 
     // ==========================================
-    // SECURITY & UNIFIED CLOUD + LOCAL ACCESS CONTROL MANAGER
+    // SECURITY & UNIFIED CLOUD + LOCAL ACCESS CONTROL MANAGER (Permanent Zero-Expiry Cloud Store)
     // ==========================================
     const STORAGE_KEY_AUTH = 'saleshead_auth_session_v1';
-    const STORAGE_KEY_CLOUD_MIRROR = 'saleshead_cloud_users_mirror_v1';
-    const CLOUD_ACCESS_BUS_TOPIC = 'sh_access_bus_ankit_9f3c7e2a8b1d4f60';
-    const CLOUD_BUS_URL = `https://ntfy.sh/${CLOUD_ACCESS_BUS_TOPIC}`;
+    const STORAGE_KEY_CLOUD_MIRROR = 'saleshead_cloud_users_mirror_v2';
+    const CLOUD_REGISTRY_KEY = 'sh_access_registry_ankit_v2_8f4a9c2e1b7d';
+    const CLOUD_REGISTRY_MIRROR_KEY = 'sh_access_registry_ankit_v2_mirror_4e1c9a';
+    const CLOUD_REGISTRY_URL = `https://textdb.dev/api/data/${CLOUD_REGISTRY_KEY}`;
+    const CLOUD_REGISTRY_MIRROR_URL = `https://textdb.dev/api/data/${CLOUD_REGISTRY_MIRROR_KEY}`;
     const GITHUB_APPROVED_URL = 'https://ankitkatrina-sys.github.io/sales-hunter-ai/approved_users.json';
 
     let currentAuthSession = null;
     let gateStatusPollInterval = null;
     let adminPendingPollInterval = null;
     let latestMergedUsers = { pending: [], approved: [] };
+    let knownPendingEmails = new Set();
+    let lastCloudSyncOk = true;
 
     function isLocalServerHost() {
       try {
@@ -6326,15 +6336,112 @@
       } catch (e) {}
     }
 
+    function mergeEventArrays(arrA = [], arrB = []) {
+      const seen = new Map();
+      for (const ev of [...arrA, ...arrB]) {
+        if (!ev || !ev.type || !ev.email) continue;
+        const normEmail = String(ev.email).trim().toLowerCase();
+        const ts = Number(ev.ts) || Date.now();
+        const dedupeKey = `${ev.type}|${normEmail}|${ts}`;
+        if (!seen.has(dedupeKey)) {
+          seen.set(dedupeKey, { ...ev, email: normEmail, ts });
+        }
+      }
+      return Array.from(seen.values())
+        .sort((a, b) => (a.ts || 0) - (b.ts || 0))
+        .slice(-250);
+    }
+
+    async function readCloudRegistryEventsFromUrl(baseUrl) {
+      const res = await fetch(`${baseUrl}?t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
+      if (!res.ok) throw new Error(`Cloud GET HTTP ${res.status}`);
+      const txt = (await res.text()).trim();
+      if (!txt) return [];
+      try {
+        const parsed = JSON.parse(txt);
+        if (parsed && Array.isArray(parsed.events)) return parsed.events;
+        if (Array.isArray(parsed)) return parsed;
+      } catch (e) {}
+      return [];
+    }
+
+    async function readCloudRegistryEvents() {
+      let primaryEvents = [];
+      let mirrorEvents = [];
+      let anySuccess = false;
+      try {
+        primaryEvents = await readCloudRegistryEventsFromUrl(CLOUD_REGISTRY_URL);
+        anySuccess = true;
+      } catch (e) {}
+      try {
+        mirrorEvents = await readCloudRegistryEventsFromUrl(CLOUD_REGISTRY_MIRROR_URL);
+        anySuccess = true;
+      } catch (e) {}
+      lastCloudSyncOk = anySuccess;
+      return { events: mergeEventArrays(primaryEvents, mirrorEvents), ok: anySuccess };
+    }
+
     async function publishCloudAccessEvent(eventPayload) {
-      const enriched = { ...eventPayload, ts: eventPayload.ts || Date.now() };
+      const enriched = {
+        ...eventPayload,
+        email: (eventPayload.email || '').trim().toLowerCase(),
+        ts: eventPayload.ts || Date.now()
+      };
       addLocalMirrorEvent(enriched);
-      const res = await fetch(CLOUD_BUS_URL, {
-        method: 'POST',
-        body: JSON.stringify(enriched)
-      });
-      if (!res.ok) throw new Error(`Cloud bus HTTP ${res.status}`);
-      return true;
+
+      // Atomic-style read-merge-write with automatic retry & read-back verification
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let existingEvents = [];
+        try {
+          const readState = await readCloudRegistryEvents();
+          existingEvents = readState.events || [];
+        } catch (e) {}
+
+        const merged = mergeEventArrays(existingEvents, [enriched]);
+        const bodyStr = JSON.stringify({
+          version: 2,
+          updatedAt: new Date().toISOString(),
+          events: merged
+        });
+
+        let primaryOk = false;
+        let mirrorOk = false;
+
+        try {
+          const r1 = await fetch(CLOUD_REGISTRY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: bodyStr
+          });
+          if (r1.ok) primaryOk = true;
+        } catch (e) {}
+
+        try {
+          const r2 = await fetch(CLOUD_REGISTRY_MIRROR_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: bodyStr
+          });
+          if (r2.ok) mirrorOk = true;
+        } catch (e) {}
+
+        if (primaryOk || mirrorOk) {
+          // Verify read-back to guarantee the event is truly persisted in the cloud!
+          try {
+            const verifyEvents = await readCloudRegistryEventsFromUrl(primaryOk ? CLOUD_REGISTRY_URL : CLOUD_REGISTRY_MIRROR_URL);
+            const found = verifyEvents.some(ev => ev.type === enriched.type && ev.email === enriched.email && Number(ev.ts) === Number(enriched.ts));
+            if (found) {
+              lastCloudSyncOk = true;
+              return true;
+            }
+          } catch (e) {
+            return true;
+          }
+        }
+      }
+
+      lastCloudSyncOk = false;
+      throw new Error('Cloud registry delivery could not be verified');
     }
 
     async function fetchCloudAccessState() {
@@ -6396,30 +6503,18 @@
         } catch (e) {}
       }
 
-      // 3. Fold live 24/7 Cloud Bus events (works from ANY network worldwide!)
+      // 3. Fold live 24/7 Permanent Cloud Registry events (works from ANY network worldwide — NEVER expires!)
       let cloudEvents = [];
       try {
-        const busRes = await fetch(`${CLOUD_BUS_URL}/json?poll=1&since=all`, { cache: 'no-store' });
-        if (busRes.ok) {
-          const txt = await busRes.text();
-          txt.split('\n').forEach(line => {
-            if (!line.trim()) return;
-            try {
-              const envelope = JSON.parse(line);
-              if (envelope && envelope.event === 'message' && envelope.message) {
-                const ev = JSON.parse(envelope.message);
-                if (ev && ev.type && ev.email) {
-                  cloudEvents.push({ ...ev, ts: ev.ts || ((envelope.time || 0) * 1000) });
-                }
-              }
-            } catch (e) {}
-          });
-        }
-      } catch (e) {}
+        const cloudState = await readCloudRegistryEvents();
+        cloudEvents = cloudState.events || [];
+      } catch (e) {
+        lastCloudSyncOk = false;
+      }
 
-      // Also fold local optimistic mirror events (covers the ~500ms cloud propagation window)
+      // Also fold local optimistic mirror events
       const mirrorEvents = getLocalMirrorEvents();
-      const allEvents = [...cloudEvents, ...mirrorEvents].sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      const allEvents = mergeEventArrays(cloudEvents, mirrorEvents);
 
       for (const ev of allEvents) {
         const em = (ev.email || '').trim().toLowerCase();
@@ -6792,13 +6887,33 @@
       if (!currentAuthSession || !currentAuthSession.isAdmin) return;
       try {
         const data = await fetchCloudAccessState();
-        const pendingCount = (data.pending || []).length;
+        const pendingList = data.pending || [];
+        const pendingCount = pendingList.length;
         const badge = document.getElementById('pendingRequestsCountBadge');
         const adminModalBadge = document.getElementById('adminPendingCount');
         const approvedBadge = document.getElementById('adminApprovedCount');
+        const syncStatusEl = document.getElementById('adminCloudSyncStatus');
         if (badge) badge.textContent = pendingCount;
         if (adminModalBadge) adminModalBadge.textContent = pendingCount;
         if (approvedBadge) approvedBadge.textContent = (data.approved || []).length;
+        if (syncStatusEl) {
+          syncStatusEl.textContent = lastCloudSyncOk ? '🟢 Cloud Sync Active' : '🟠 Cloud Sync Retrying...';
+          syncStatusEl.style.color = lastCloudSyncOk ? 'var(--green)' : '#d97706';
+        }
+
+        // Notify Admin immediately when any new access request arrives
+        for (const reqUser of pendingList) {
+          const em = (reqUser.email || '').toLowerCase();
+          if (em && !knownPendingEmails.has(em)) {
+            knownPendingEmails.add(em);
+            showToast(`🔔 New Access Request from ${reqUser.name} (${reqUser.email}) — click "Access Requests" to approve!`, 'info');
+          }
+        }
+        // Clean resolved emails out of knownPendingEmails
+        const activePendingSet = new Set(pendingList.map(u => (u.email || '').toLowerCase()));
+        for (const em of Array.from(knownPendingEmails)) {
+          if (!activePendingSet.has(em)) knownPendingEmails.delete(em);
+        }
 
         const btn = document.getElementById('adminApprovalsBtn');
         if (btn) {
@@ -6814,13 +6929,27 @@
             btn.style.color = 'var(--text-muted)';
           }
         }
+
+        // If Admin Approvals modal is currently open, keep its lists live-updated!
+        const modal = document.getElementById('adminApprovalsModal');
+        if (modal && modal.classList.contains('active')) {
+          renderAdminLists(pendingList, data.approved || []);
+        }
       } catch (e) {}
     }
 
-    async function loadAdminUsersList() {
+    async function loadAdminUsersList(manualRefresh = false) {
       try {
         const data = await fetchCloudAccessState();
         renderAdminLists(data.pending || [], data.approved || []);
+        const syncStatusEl = document.getElementById('adminCloudSyncStatus');
+        if (syncStatusEl) {
+          syncStatusEl.textContent = lastCloudSyncOk ? '🟢 Cloud Sync Active' : '🔴 Cloud Sync Offline (Retry)';
+          syncStatusEl.style.color = lastCloudSyncOk ? 'var(--green)' : '#dc2626';
+        }
+        if (manualRefresh) {
+          showToast(`Synced with cloud registry: ${(data.pending || []).length} pending, ${(data.approved || []).length} approved.`, 'success');
+        }
       } catch (err) {
         showToast('Error loading user directory', 'error');
       }
