@@ -712,7 +712,9 @@
         <span id="qualifiedCountLabel" class="results-badge">4 Tier-1 Accounts</span>
         <span id="requirementTitleLabel" style="font-size: 0.78rem; font-weight: 800; color: var(--blue); background: var(--blue-light); border: 1px solid var(--blue); padding: 3px 10px; border-radius: 12px;">Universal Requirement Engine</span>
       </div>
-      <div style="display: flex; gap: 8px;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <button id="enrichAllLeadsBtn" class="btn btn-green btn-sm" onclick="enrichAllVisibleDossiers()" title="Fetch 100% verified contacts, emails & direct dials via connected Lusha / Seamless.AI / Apollo / Hunter APIs">⚡ Enrich All Leads (Lusha / Seamless.AI)</button>
+        <button class="btn btn-secondary btn-sm" onclick="openConnectorsModalDirect()" title="Connect Lusha, Seamless.AI, Apollo.io or Hunter.io API Keys">🔌 Connect APIs</button>
         <select id="filterTierSelect" style="padding: 5px 10px; font-size: 0.8rem; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 4px;">
           <option value="ALL">All Qualified Matches (90%+)</option>
           <option value="95">Only Ultra-High Intent (95%+)</option>
@@ -949,17 +951,16 @@
     const STORAGE_KEY_CONNECTORS = 'saleshead_connectors_v1';
     const THEME_KEY = 'saleshead_theme_v1';
 
-    // Universal Multi-Source Intelligence Connectors (8 Active)
+    // Live Enrichment & Verification Connectors (Keys saved securely on local server only — NEVER synced to GitHub)
     let connectors = [
-      { id: 'bombora', name: 'Bombora & 6sense B2B Surge Intent', desc: 'Monitors corporate research spikes on Cybersecurity, Cloud Migration, AI, and ERP', status: 'Connected (Live)', key: 'bombora_surge_v4_active' },
-      { id: 'g2', name: 'G2 & Capterra Buyer Intent Radar', desc: 'Tracks enterprise accounts actively reviewing B2B software categories and vendor alternatives', status: 'Connected (Live)', key: 'g2_enterprise_intent_synced' },
-      { id: 'rfp_scanner', name: 'Enterprise RFP & Tender Radar', desc: 'Scrapes live commercial RFPs, public tenders, and IT modernization bids', status: 'Connected (Live)', key: 'rfp_gov_commercial_feed' },
-      { id: 'secgov', name: 'Regulatory Compliance & SecGov Registry', desc: 'Monitors SOC 2, ISO 27001, DORA audit deadlines, SEC filings, and compliance mandates', status: 'Connected (Live)', key: 'sec_dora_compliance_radar' },
-      { id: 'builtwith', name: 'BuiltWith & Tech Stack Profiler', desc: 'Installed enterprise software, cloud providers, legacy software sunset dates', status: 'Connected (Live)', key: 'bw_telemetry_v3_synced' },
-      { id: 'apollo', name: 'Apollo.io B2B Enrichment', desc: 'Direct dials, verified business emails, org hierarchy, decision-maker seniority', status: 'Connected (Live)', key: 'live_synced_token_apollo' },
-      { id: 'linkedin_jobs', name: 'LinkedIn Jobs & Hiring Radar', desc: 'Scrapes active job openings, hiring surge velocity, contract tags, and labor constraints', status: 'Connected (Live)', key: 'live_scraped_linkedin_feed' },
-      { id: 'outlook', name: 'Microsoft Outlook & Office 365', desc: 'Direct 1-click sales dispatch, desktop Outlook client launcher & O365 Web composer', status: 'Connected (Live)', key: 'ms_outlook_client_synced' }
+      { id: 'lusha', name: 'Lusha API (Verified Emails & Direct Dials)', desc: 'Extracts real verified corporate emails, direct mobile/office phone numbers & firmographics via Lusha REST API', status: 'Not Connected (Enter API Key)', key: '', isEnrichmentApi: true, placeholder: 'Paste Lusha API Key (api_key)' },
+      { id: 'seamless', name: 'Seamless.AI API (Real-Time Contact Search)', desc: 'Fetches real-time verified B2B decision makers, work emails & direct phone numbers via Seamless.AI', status: 'Not Connected (Enter API Key)', key: '', isEnrichmentApi: true, placeholder: 'Paste Seamless.AI API Key' },
+      { id: 'apollo', name: 'Apollo.io API (People Search & Enrichment)', desc: 'Finds real decision makers by domain & seniority with verified corporate emails and phone numbers', status: 'Not Connected (Enter API Key)', key: '', isEnrichmentApi: true, placeholder: 'Paste Apollo.io API Key' },
+      { id: 'hunter', name: 'Hunter.io API (Verified Domain Email Finder)', desc: 'Finds publicly verified corporate emails with source confidence scores (leaves phone blank if unavailable)', status: 'Not Connected (Enter API Key)', key: '', isEnrichmentApi: true, placeholder: 'Paste Hunter.io API Key' },
+      { id: 'live_http', name: 'Live Website & Careers HTTP Verifier (Built-in)', desc: 'Performs real-time HTTP checks on company websites, /careers pages, Lever & Greenhouse job boards (Zero API key needed)', status: 'Active (Built-in Free)', key: '', isEnrichmentApi: false },
+      { id: 'outlook', name: 'Microsoft Outlook & Office 365 Dispatcher', desc: 'Direct 1-click executive email composer for Outlook Desktop & Office 365 Web', status: 'Active (Built-in)', key: '', isEnrichmentApi: false }
     ];
+    let serverEnrichmentStatus = { anyConfigured: false, providers: {} };
 
     // RAW REAL-TIME CONTRACT HIRING ALERTS FEED (Strictly <= 7 Days Old)
     const RAW_HIRING_ALERTS = [
@@ -2279,11 +2280,31 @@
       }
     ];
 
-    // Initialize country isolation metadata for all master verified accounts
+    // Initialize country isolation metadata & ENFORCE ZERO-FABRICATION POLICY on all master accounts
+    // Unverified placeholder names, emails, and phone numbers are stripped to "" (blank) until enriched via Lusha / Seamless.AI / Apollo / Hunter!
     MASTER_COMPANIES.forEach(comp => {
       if (!comp.country) {
         if (comp.id === 101) comp.country = 'United States';
         else comp.country = 'India';
+      }
+      if (Array.isArray(comp.personas)) {
+        const oldFirstNames = comp.personas.map(p => (p && p.name ? p.name.split(' ')[0] : '')).filter(Boolean);
+        comp.personas = comp.personas.map(p => ({
+          role: p.role,
+          title: p.title,
+          name: '',
+          email: '',
+          phone: '',
+          verified: false,
+          source: null
+        }));
+        oldFirstNames.forEach(fn => {
+          if (fn.length >= 3) {
+            const rxHi = new RegExp(`\\b(Hi|Dear|Hello)\\s+${fn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},`, 'g');
+            if (comp.hunterEmail) comp.hunterEmail = comp.hunterEmail.replace(rxHi, '$1 Hiring Leader,').replace(new RegExp(`Subject:\\s*${fn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*-`, 'i'), `Subject: ${comp.companyName} -`);
+            if (comp.hunterCallHook) comp.hunterCallHook = comp.hunterCallHook.replace(new RegExp(`"${fn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},`, 'g'), '"[Contact Name],');
+          }
+        });
       }
     });
 
@@ -2292,6 +2313,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
       loadStorage();
+      fetchServerConnectorStatus();
       renderConnectorsModalList();
       renderHiringAlerts('ALL');
       renderDossiers();
@@ -2322,9 +2344,10 @@
     }
 
     function loadStorage() {
-      const c = localStorage.getItem(STORAGE_KEY_CONNECTORS);
-      if (c) connectors = JSON.parse(c);
-      document.getElementById('activeConnectorsCount').textContent = `${connectors.length} Active`;
+      // Do NOT overwrite real enrichment connectors with legacy localStorage tokens; status is loaded live from /api/connectors/status
+      const activeCnt = connectors.filter(c => c.status.startsWith('Connected') || c.status.startsWith('Active')).length;
+      const badge = document.getElementById('activeConnectorsCount');
+      if (badge) badge.textContent = `${activeCnt} Active`;
     }
 
     function showToast(msg, type = 'info') {
@@ -2479,7 +2502,15 @@
               <h2>
                 ${escapeHtml(d.companyName)}
                 <a href="${formatCompanyUrl(d.website, d.companyName)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.8rem; font-weight: 700; color: var(--blue); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; background: var(--blue-light); padding: 2px 8px; border-radius: 4px; border: 1px solid var(--blue);">🌐 ${escapeHtml(d.website || 'Official Site')} ↗</a>
+                <button class="btn btn-secondary btn-sm" style="font-size: 0.72rem; padding: 2px 8px;" onclick="verifyDossierLiveHttp(${d.id})">${d.liveVerification ? (d.liveVerification.websiteAlive ? '✅ Live Checked' : '⚠️ Re-Verify Site') : '🔎 Verify Site & Careers Live'}</button>
               </h2>
+              ${d.liveVerification ? `
+                <div style="font-size: 0.75rem; margin-top: 4px; padding: 6px 10px; border-radius: 6px; background: ${d.liveVerification.websiteAlive ? '#ecfdf5' : '#fef2f2'}; border: 1px solid ${d.liveVerification.websiteAlive ? '#10b981' : '#ef4444'}; color: ${d.liveVerification.websiteAlive ? '#065f46' : '#991b1b'}; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                  <span><strong>Live HTTP Audit:</strong> Website ${d.liveVerification.websiteAlive ? `LIVE (HTTP ${d.liveVerification.websiteStatus})` : `Unreachable (${d.liveVerification.websiteStatus})`}</span>
+                  ${d.liveVerification.careersUrl ? `<span>•</span> <a href="${escapeHtml(d.liveVerification.careersUrl)}" target="_blank" rel="noopener noreferrer" style="color: #047857; font-weight: 800;">✓ Verified Careers Page (${escapeHtml(d.liveVerification.atsDetected || 'HTTP 200')}) ↗</a>` : '<span>• Careers URL not auto-detected (check main site)</span>'}
+                  ${(d.liveVerification.publicEmails && d.liveVerification.publicEmails.length > 0) ? `<span>• Public Site Email: <strong>${escapeHtml(d.liveVerification.publicEmails[0])}</strong></span>` : ''}
+                </div>
+              ` : ''}
               <div class="company-meta-tags">
                 <span class="tag tag-geo">📍 ${escapeHtml(d.geo)}</span>
                 <span class="tag tag-size">👥 ${escapeHtml(d.size)}</span>
@@ -2546,24 +2577,43 @@
             </div>
           </div>
 
-          <!-- Buying Committee Persona Map -->
+          <!-- Buying Committee Persona Map (ZERO-FABRICATION: Verified API Contacts Only or Blank!) -->
           <div class="personas-section">
-            <div class="personas-title">👥 TARGET BUYING COMMITTEE (PRIMARY BUYER &amp; CHAMPION)</div>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+              <div class="personas-title" style="margin-bottom: 0;">👥 TARGET BUYING COMMITTEE (PRIMARY BUYER &amp; CHAMPION)</div>
+              <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                ${d.enrichmentStatus === 'enriched'
+                  ? `<span style="font-size: 0.72rem; font-weight: 800; color: #065f46; background: #ecfdf5; border: 1px solid #10b981; padding: 2px 8px; border-radius: 12px;">✓ Live Verified (${escapeHtml((d.enrichmentProviders || []).join(', ') || 'API')})</span>`
+                  : `<span style="font-size: 0.72rem; font-weight: 700; color: #92400e; background: #fffbeb; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 12px;">🛡️ Zero-Fabrication Mode (Unverified contacts left blank)</span>`
+                }
+                <button class="btn btn-green btn-sm" style="font-size: 0.72rem; padding: 3px 10px;" onclick="enrichDossierContacts(${d.id})">⚡ Enrich Verified Contacts</button>
+                <button class="btn btn-secondary btn-sm" style="font-size: 0.72rem; padding: 3px 8px;" onclick="openConnectorsModalDirect()">🔌 Lusha / Seamless.AI</button>
+              </div>
+            </div>
             <div class="persona-grid">
               ${d.personas.map(p => `
                 <div class="persona-card">
-                  <span class="persona-role-badge ${p.role === 'Economic Buyer' ? 'badge-buyer' : 'badge-champ'}">${escapeHtml(p.role)}</span>
-                  <div class="persona-name">${escapeHtml(p.name)}</div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                    <span class="persona-role-badge ${p.role === 'Economic Buyer' ? 'badge-buyer' : 'badge-champ'}">${escapeHtml(p.role)}</span>
+                    ${p.source ? `<span style="font-size: 0.68rem; font-weight: 800; color: #065f46; background: #ecfdf5; border: 1px solid #10b981; padding: 1px 6px; border-radius: 10px;">✓ ${escapeHtml(p.source)}</span>` : `<span style="font-size: 0.68rem; font-weight: 700; color: var(--text-muted);">Target Role</span>`}
+                  </div>
+                  <div class="persona-name">${p.name ? escapeHtml(p.name) : '<span style="color: var(--text-muted); font-weight: 600; font-size: 0.86rem;">— (Click Enrich via Lusha / Seamless.AI)</span>'}</div>
                   <div class="persona-title-text">${escapeHtml(p.title)}</div>
                   <div class="persona-contacts">
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                      📧 <strong>${escapeHtml(p.email)}</strong>
-                      <button class="btn btn-secondary btn-sm" style="padding: 1px 6px; font-size: 0.7rem;" onclick="copyText('${escapeHtml(p.email)}')">Copy</button>
-                      <button class="btn btn-gold btn-sm" style="padding: 1px 8px; font-size: 0.7rem; font-weight: 700;" onclick="openOutlookDispatcher(${d.id}, '${escapeHtml(p.email)}', '${escapeHtml(p.name)}')">✉️ Pitch in Outlook</button>
+                      📧 ${p.email
+                        ? `<strong>${escapeHtml(p.email)}</strong>
+                           <button class="btn btn-secondary btn-sm" style="padding: 1px 6px; font-size: 0.7rem;" onclick="copyText('${escapeHtml(p.email)}')">Copy</button>
+                           <button class="btn btn-gold btn-sm" style="padding: 1px 8px; font-size: 0.7rem; font-weight: 700;" onclick="openOutlookDispatcher(${d.id}, '${escapeHtml(p.email)}', '${escapeHtml(p.name || '')}')">✉️ Pitch in Outlook</button>`
+                        : `<span style="color: var(--text-muted); font-style: italic; font-size: 0.76rem;">— (Blank — unverified email omitted)</span>`
+                      }
                     </div>
                     <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
-                      📞 <span>${escapeHtml(p.phone)}</span>
-                      <button class="btn btn-secondary btn-sm" style="padding: 1px 6px; font-size: 0.7rem;" onclick="copyText('${escapeHtml(p.phone)}')">Copy</button>
+                      📞 ${p.phone
+                        ? `<span>${escapeHtml(p.phone)}</span>
+                           <button class="btn btn-secondary btn-sm" style="padding: 1px 6px; font-size: 0.7rem;" onclick="copyText('${escapeHtml(p.phone)}')">Copy</button>`
+                        : `<span style="color: var(--text-muted); font-style: italic; font-size: 0.76rem;">— (Blank — unverified phone omitted)</span>`
+                      }
                     </div>
                   </div>
                 </div>
@@ -2576,23 +2626,32 @@
             <div class="decision-makers-section">
               <div class="decision-makers-header">
                 <div class="personas-title" style="margin-bottom: 0; color: var(--purple);">🎯 ADDITIONAL KEY DECISION MAKERS &amp; STAKEHOLDERS</div>
-                <span class="dm-count-pill">+${d.additionalDecisionMakers.length} Verified Decision Makers</span>
+                <span class="dm-count-pill">${d.additionalDecisionMakers.some(x => x.verified) ? `+${d.additionalDecisionMakers.filter(x => x.name).length} Verified Decision Makers` : `+${d.additionalDecisionMakers.length} Target Roles (Enrich for Verified Details)`}</span>
               </div>
               <div class="persona-grid">
                 ${d.additionalDecisionMakers.map(dm => `
                   <div class="persona-card">
-                    <span class="persona-role-badge ${dm.badgeClass || 'badge-tech-dm'}">${escapeHtml(dm.role)}</span>
-                    <div class="persona-name">${escapeHtml(dm.name)}</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                      <span class="persona-role-badge ${dm.badgeClass || 'badge-tech-dm'}">${escapeHtml(dm.role)}</span>
+                      ${dm.source ? `<span style="font-size: 0.68rem; font-weight: 800; color: #065f46; background: #ecfdf5; border: 1px solid #10b981; padding: 1px 6px; border-radius: 10px;">✓ ${escapeHtml(dm.source)}</span>` : ''}
+                    </div>
+                    <div class="persona-name">${dm.name ? escapeHtml(dm.name) : '<span style="color: var(--text-muted); font-weight: 600; font-size: 0.84rem;">— (Pending Live Enrichment)</span>'}</div>
                     <div class="persona-title-text">${escapeHtml(dm.title)}</div>
                     <div class="persona-contacts">
                       <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                        📧 <strong>${escapeHtml(dm.email)}</strong>
-                        <button class="btn btn-secondary btn-sm" style="padding: 1px 6px; font-size: 0.7rem;" onclick="copyText('${escapeHtml(dm.email)}')">Copy</button>
-                        <button class="btn btn-gold btn-sm" style="padding: 1px 8px; font-size: 0.7rem; font-weight: 700;" onclick="openOutlookDispatcher(${d.id}, '${escapeHtml(dm.email)}', '${escapeHtml(dm.name)}')">✉️ Pitch in Outlook</button>
+                        📧 ${dm.email
+                          ? `<strong>${escapeHtml(dm.email)}</strong>
+                             <button class="btn btn-secondary btn-sm" style="padding: 1px 6px; font-size: 0.7rem;" onclick="copyText('${escapeHtml(dm.email)}')">Copy</button>
+                             <button class="btn btn-gold btn-sm" style="padding: 1px 8px; font-size: 0.7rem; font-weight: 700;" onclick="openOutlookDispatcher(${d.id}, '${escapeHtml(dm.email)}', '${escapeHtml(dm.name || '')}')">✉️ Pitch in Outlook</button>`
+                          : `<span style="color: var(--text-muted); font-style: italic; font-size: 0.76rem;">—</span>`
+                        }
                       </div>
                       <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
-                        📞 <span>${escapeHtml(dm.phone)}</span>
-                        <button class="btn btn-secondary btn-sm" style="padding: 1px 6px; font-size: 0.7rem;" onclick="copyText('${escapeHtml(dm.phone)}')">Copy</button>
+                        📞 ${dm.phone
+                          ? `<span>${escapeHtml(dm.phone)}</span>
+                             <button class="btn btn-secondary btn-sm" style="padding: 1px 6px; font-size: 0.7rem;" onclick="copyText('${escapeHtml(dm.phone)}')">Copy</button>`
+                          : `<span style="color: var(--text-muted); font-style: italic; font-size: 0.76rem;">—</span>`
+                        }
                       </div>
                     </div>
                   </div>
@@ -2702,39 +2761,60 @@
         { name: 'Epidemic Sound AB', website: 'epidemicsound.com', sector: 'saas_cloud', hc: 550, city: 'Stockholm', rev: '$110M ARR' }
       ],
       india: [
-        { name: 'Barclays Global Service Centre (Pune GCC)', website: 'barclays.com', sector: 'fintech', hc: 8500, city: 'Pune (Hinjawadi)', rev: '$30B Parent' },
-        { name: 'BNY Mellon Technology (Pune Tech Hub)', website: 'bnymellon.com', sector: 'fintech', hc: 4200, city: 'Pune (Kharadi)', rev: '$19B Parent' },
-        { name: 'Deutsche Bank DBOI (Pune Tech Center)', website: 'db.com', sector: 'fintech', hc: 3800, city: 'Pune (Yerwada)', rev: '$30B Parent' },
-        { name: 'UBS Business Solutions (Pune GCC)', website: 'ubs.com', sector: 'fintech', hc: 3500, city: 'Pune (EON Kharadi)', rev: '$40B Parent' },
-        { name: 'Mastercard Technology Hub Pune', website: 'mastercard.com', sector: 'fintech', hc: 3200, city: 'Pune (Yerwada)', rev: '$25B Parent' },
-        { name: 'Veritas Technologies India (Pune R&D)', website: 'veritas.com', sector: 'saas_cloud', hc: 2200, city: 'Pune (Baner)', rev: '$2.5B Parent' },
-        { name: 'Eaton India Innovation Center (Pune GCC)', website: 'eaton.com', sector: 'enterprise_software', hc: 2800, city: 'Pune (Magarpatta)', rev: '$23B Parent' },
-        { name: 'Fiserv Global Services Pune', website: 'fiserv.com', sector: 'fintech', hc: 2400, city: 'Pune (Kharadi)', rev: '$19B Parent' },
-        { name: 'Northern Trust Operating Services Pune', website: 'northerntrust.com', sector: 'fintech', hc: 2100, city: 'Pune (Panchshil)', rev: '$7B Parent' },
-        { name: 'Envestnet India GCC', website: 'envestnet.com', sector: 'fintech', hc: 750, city: 'Bangalore', rev: '$1.3B Global' },
-        { name: 'Billtrust India GCC', website: 'billtrust.com', sector: 'fintech', hc: 380, city: 'Hyderabad', rev: '$350M ARR' },
-        { name: 'Acrisure ATG India GCC', website: 'acrisure.com', sector: 'fintech', hc: 420, city: 'Hyderabad', rev: '$4.5B Global' },
-        { name: 'Remitly India GCC', website: 'remitly.com', sector: 'fintech', hc: 310, city: 'Hyderabad', rev: '$1.2B Market Cap' },
-        { name: 'Optum Global GCC', website: 'optum.com', sector: 'healthcare', hc: 850, city: 'Hyderabad', rev: '$180B Parent' },
-        { name: 'CitiusTech Healthcare', website: 'citiustech.com', sector: 'healthcare', hc: 620, city: 'Mumbai', rev: '$300M ARR' },
-        { name: 'Zscaler India R&D', website: 'zscaler.com', sector: 'cybersecurity', hc: 650, city: 'Bangalore', rev: '$2.1B ARR' },
-        { name: 'Palo Alto Networks India', website: 'paloaltonetworks.com', sector: 'cybersecurity', hc: 780, city: 'Bangalore', rev: '$7.5B Parent' },
-        { name: 'Fractal Analytics', website: 'fractal.ai', sector: 'ai_data', hc: 820, city: 'Mumbai', rev: '$250M ARR' },
-        { name: 'Blue Yonder India GCC', website: 'blueyonder.com', sector: 'logistics', hc: 780, city: 'Hyderabad', rev: '$1.2B Parent' },
-        { name: 'Razorpay', website: 'razorpay.com', sector: 'fintech', hc: 2200, city: 'Bangalore', rev: '$300M ARR' },
-        { name: 'Pine Labs', website: 'pinelabs.com', sector: 'fintech', hc: 1500, city: 'Noida', rev: '$200M ARR' },
-        { name: 'BrowserStack', website: 'browserstack.com', sector: 'saas_cloud', hc: 950, city: 'Mumbai', rev: '$150M ARR' },
-        { name: 'Postman', website: 'postman.com', sector: 'saas_cloud', hc: 650, city: 'Bangalore', rev: '$120M ARR' },
-        { name: 'Freshworks India', website: 'freshworks.com', sector: 'saas_cloud', hc: 4800, city: 'Chennai', rev: '$600M ARR' },
-        { name: 'CRED Financial', website: 'cred.club', sector: 'fintech', hc: 900, city: 'Bangalore', rev: '$180M ARR' },
-        { name: 'Groww Technologies', website: 'groww.in', sector: 'fintech', hc: 1400, city: 'Bangalore', rev: '$220M ARR' },
-        { name: 'Zerodha Broking', website: 'zerodha.com', sector: 'fintech', hc: 1100, city: 'Bangalore', rev: '$800M Revenue' },
-        { name: 'Delhivery Logistics', website: 'delhivery.com', sector: 'logistics', hc: 4200, city: 'Gurugram', rev: '$950M Revenue' },
-        { name: 'InMobi Technologies', website: 'inmobi.com', sector: 'saas_cloud', hc: 1800, city: 'Bangalore', rev: '$450M ARR' },
-        { name: 'Darwinbox HR', website: 'darwinbox.com', sector: 'edtech_hrtech', hc: 1200, city: 'Hyderabad', rev: '$90M ARR' },
-        { name: 'Juspay Payments', website: 'juspay.in', sector: 'fintech', hc: 850, city: 'Bangalore', rev: '$110M ARR' },
-        { name: 'PhonePe India', website: 'phonepe.com', sector: 'fintech', hc: 3800, city: 'Bangalore', rev: '$400M ARR' },
-        { name: 'PolicyBazaar', website: 'policybazaar.com', sector: 'fintech', hc: 3200, city: 'Gurugram', rev: '$350M Revenue' }
+        // Real Domestic Indian Fintech & BFSI Companies (200–1,000 Employee Band — Verifiable Official Domains)
+        { name: 'CRED', website: 'cred.club', sector: 'fintech', hc: 900, city: 'Bangalore', rev: '$180M+ ARR', isGCC: false, funding: 'Series F Indian Fintech Unicorn' },
+        { name: 'Cashfree Payments', website: 'cashfree.com', sector: 'fintech', hc: 850, city: 'Bangalore', rev: '$100M+ ARR', isGCC: false, funding: 'Series B/C Payments Infrastructure' },
+        { name: 'Juspay Technologies', website: 'juspay.in', sector: 'fintech', hc: 920, city: 'Bangalore', rev: '$110M+ ARR', isGCC: false, funding: 'Series C Payment Orchestration' },
+        { name: 'M2P Fintech', website: 'm2pfintech.com', sector: 'fintech', hc: 780, city: 'Chennai', rev: '$85M+ ARR', isGCC: false, funding: 'Series D BFSI API Infrastructure' },
+        { name: 'Perfios Software Solutions', website: 'perfios.com', sector: 'fintech', hc: 940, city: 'Bangalore', rev: '$75M+ ARR', isGCC: false, funding: 'Series D B2B BFSI Data & Credit SaaS' },
+        { name: 'Open Financial Technologies', website: 'open.money', sector: 'fintech', hc: 480, city: 'Bangalore', rev: '$55M+ ARR', isGCC: false, funding: 'Series D SME Neobanking Fintech' },
+        { name: 'Jupiter Money', website: 'jupiter.money', sector: 'fintech', hc: 420, city: 'Bangalore & Mumbai', rev: '$40M+ ARR', isGCC: false, funding: 'Series C Consumer Banking Fintech' },
+        { name: 'Fi Money (Epifi Technologies)', website: 'fi.money', sector: 'fintech', hc: 380, city: 'Bangalore', rev: '$35M+ ARR', isGCC: false, funding: 'Series C Digital Banking Fintech' },
+        { name: 'Niyo Solutions', website: 'goniyo.com', sector: 'fintech', hc: 520, city: 'Bangalore', rev: '$45M+ ARR', isGCC: false, funding: 'Series C Cross-Border Banking Fintech' },
+        { name: 'Lendingkart Technologies', website: 'lendingkart.com', sector: 'fintech', hc: 760, city: 'Ahmedabad & Bangalore', rev: '$115M+ Revenue', isGCC: false, funding: 'Temasek-Backed Digital Lending BFSI' },
+        { name: 'Rupeek Fintech', website: 'rupeek.com', sector: 'fintech', hc: 620, city: 'Bangalore', rev: '$60M+ Revenue', isGCC: false, funding: 'Sequoia-Backed Asset Lending Fintech' },
+        { name: 'Fibe (EarlySalary)', website: 'fibe.in', sector: 'fintech', hc: 680, city: 'Pune', rev: '$80M+ Revenue', isGCC: false, funding: 'Series E Consumer Lending Fintech' },
+        { name: 'Kinara Capital', website: 'kinaracapital.com', sector: 'fintech', hc: 840, city: 'Bangalore', rev: '$70M+ Revenue', isGCC: false, funding: 'MSME Fintech NBFC' },
+        { name: 'Acko General Insurance', website: 'acko.com', sector: 'fintech', hc: 950, city: 'Bangalore', rev: '$220M+ GWP', isGCC: false, funding: 'Series D Digital InsurTech Unicorn' },
+        { name: 'Turtlemint Insurance', website: 'turtlemint.com', sector: 'fintech', hc: 880, city: 'Mumbai', rev: '$95M+ ARR', isGCC: false, funding: 'Series E InsurTech Distribution' },
+        { name: 'LoanTap Financial Technologies', website: 'loantap.in', sector: 'fintech', hc: 320, city: 'Pune', rev: '$30M+ Revenue', isGCC: false, funding: 'Series B Digital Lending NBFC' },
+        { name: 'FinBox (Moshpit Technologies)', website: 'finbox.in', sector: 'fintech', hc: 260, city: 'Bangalore', rev: '$20M+ ARR', isGCC: false, funding: 'Series A Embedded Credit Infrastructure' },
+        { name: 'Smallcase Technologies', website: 'smallcase.com', sector: 'fintech', hc: 240, city: 'Bangalore', rev: '$25M+ ARR', isGCC: false, funding: 'Series D WealthTech Platform' },
+        { name: 'Setu (BrokenTusk / Pine Labs)', website: 'setu.co', sector: 'fintech', hc: 230, city: 'Bangalore', rev: '$22M+ ARR', isGCC: false, funding: 'Open Banking & Account Aggregator API' },
+        { name: 'Zolve Innovations', website: 'zolve.com', sector: 'fintech', hc: 280, city: 'Bangalore', rev: '$30M+ ARR', isGCC: false, funding: 'Series A/B Cross-Border Neobank' },
+        // Domestic Indian Enterprise Tech, SaaS, Healthcare, AI & Logistics Companies
+        { name: 'Razorpay', website: 'razorpay.com', sector: 'fintech', hc: 2200, city: 'Bangalore', rev: '$300M ARR', isGCC: false },
+        { name: 'Pine Labs', website: 'pinelabs.com', sector: 'fintech', hc: 1500, city: 'Noida', rev: '$200M ARR', isGCC: false },
+        { name: 'Groww Technologies', website: 'groww.in', sector: 'fintech', hc: 1400, city: 'Bangalore', rev: '$220M ARR', isGCC: false },
+        { name: 'Zerodha Broking', website: 'zerodha.com', sector: 'fintech', hc: 1100, city: 'Bangalore', rev: '$800M Revenue', isGCC: false },
+        { name: 'PhonePe India', website: 'phonepe.com', sector: 'fintech', hc: 3800, city: 'Bangalore', rev: '$400M ARR', isGCC: false },
+        { name: 'PolicyBazaar', website: 'policybazaar.com', sector: 'fintech', hc: 3200, city: 'Gurugram', rev: '$350M Revenue', isGCC: false },
+        { name: 'BrowserStack', website: 'browserstack.com', sector: 'saas_cloud', hc: 950, city: 'Mumbai', rev: '$150M ARR', isGCC: false },
+        { name: 'Postman', website: 'postman.com', sector: 'saas_cloud', hc: 650, city: 'Bangalore', rev: '$120M ARR', isGCC: false },
+        { name: 'Freshworks India', website: 'freshworks.com', sector: 'saas_cloud', hc: 4800, city: 'Chennai', rev: '$600M ARR', isGCC: false },
+        { name: 'CitiusTech Healthcare', website: 'citiustech.com', sector: 'healthcare', hc: 620, city: 'Mumbai', rev: '$300M ARR', isGCC: false },
+        { name: 'Fractal Analytics', website: 'fractal.ai', sector: 'ai_data', hc: 820, city: 'Mumbai', rev: '$250M ARR', isGCC: false },
+        { name: 'Delhivery Logistics', website: 'delhivery.com', sector: 'logistics', hc: 4200, city: 'Gurugram', rev: '$950M Revenue', isGCC: false },
+        { name: 'InMobi Technologies', website: 'inmobi.com', sector: 'saas_cloud', hc: 1800, city: 'Bangalore', rev: '$450M ARR', isGCC: false },
+        { name: 'Darwinbox HR', website: 'darwinbox.com', sector: 'edtech_hrtech', hc: 1200, city: 'Hyderabad', rev: '$90M ARR', isGCC: false },
+        // Foreign MNC Global Capability Centers (GCCs) in India (strictly flagged isGCC: true)
+        { name: 'Barclays Global Service Centre (Pune GCC)', website: 'barclays.com', sector: 'fintech', hc: 8500, city: 'Pune (Hinjawadi)', rev: '$30B Parent', isGCC: true },
+        { name: 'BNY Mellon Technology (Pune Tech Hub)', website: 'bnymellon.com', sector: 'fintech', hc: 4200, city: 'Pune (Kharadi)', rev: '$19B Parent', isGCC: true },
+        { name: 'Deutsche Bank DBOI (Pune Tech Center)', website: 'db.com', sector: 'fintech', hc: 3800, city: 'Pune (Yerwada)', rev: '$30B Parent', isGCC: true },
+        { name: 'UBS Business Solutions (Pune GCC)', website: 'ubs.com', sector: 'fintech', hc: 3500, city: 'Pune (EON Kharadi)', rev: '$40B Parent', isGCC: true },
+        { name: 'Mastercard Technology Hub Pune', website: 'mastercard.com', sector: 'fintech', hc: 3200, city: 'Pune (Yerwada)', rev: '$25B Parent', isGCC: true },
+        { name: 'Veritas Technologies India (Pune R&D)', website: 'veritas.com', sector: 'saas_cloud', hc: 2200, city: 'Pune (Baner)', rev: '$2.5B Parent', isGCC: true },
+        { name: 'Eaton India Innovation Center (Pune GCC)', website: 'eaton.com', sector: 'enterprise_software', hc: 2800, city: 'Pune (Magarpatta)', rev: '$23B Parent', isGCC: true },
+        { name: 'Fiserv Global Services Pune', website: 'fiserv.com', sector: 'fintech', hc: 2400, city: 'Pune (Kharadi)', rev: '$19B Parent', isGCC: true },
+        { name: 'Northern Trust Operating Services Pune', website: 'northerntrust.com', sector: 'fintech', hc: 2100, city: 'Pune (Panchshil)', rev: '$7B Parent', isGCC: true },
+        { name: 'Envestnet India GCC', website: 'envestnet.com', sector: 'fintech', hc: 750, city: 'Bangalore', rev: '$1.3B Global', isGCC: true },
+        { name: 'Billtrust India GCC', website: 'billtrust.com', sector: 'fintech', hc: 380, city: 'Hyderabad', rev: '$350M ARR', isGCC: true },
+        { name: 'Acrisure ATG India GCC', website: 'acrisure.com', sector: 'fintech', hc: 420, city: 'Hyderabad', rev: '$4.5B Global', isGCC: true },
+        { name: 'Remitly India GCC', website: 'remitly.com', sector: 'fintech', hc: 310, city: 'Hyderabad', rev: '$1.2B Market Cap', isGCC: true },
+        { name: 'Optum Global GCC', website: 'optum.com', sector: 'healthcare', hc: 850, city: 'Hyderabad', rev: '$180B Parent', isGCC: true },
+        { name: 'Zscaler India R&D', website: 'zscaler.com', sector: 'cybersecurity', hc: 650, city: 'Bangalore', rev: '$2.1B ARR', isGCC: true },
+        { name: 'Palo Alto Networks India', website: 'paloaltonetworks.com', sector: 'cybersecurity', hc: 780, city: 'Bangalore', rev: '$7.5B Parent', isGCC: true },
+        { name: 'Blue Yonder India GCC', website: 'blueyonder.com', sector: 'logistics', hc: 780, city: 'Hyderabad', rev: '$1.2B Parent', isGCC: true }
       ],
       germany: [
         { name: 'Celonis SE', website: 'celonis.com', sector: 'saas_cloud', hc: 3200, city: 'Munich', rev: '$500M ARR' },
@@ -4624,7 +4704,8 @@
     }
 
     function buildExecutiveColdEmail(companyName, city, countryStr, buyerName, verifiedJob, content, parsed) {
-      const buyerFirst = (buyerName || 'Leader').split(' ')[0];
+      const hasRealName = !!(buyerName && buyerName.trim() && !/^(leader|executive|hiring leader)$/i.test(buyerName.trim()));
+      const buyerFirst = hasRealName ? buyerName.trim().split(' ')[0] : 'Hiring Leader';
       const shortComp = companyName.split('(')[0].trim();
       const seed = computePromptHash(`${companyName}|${buyerName}|${verifiedJob.reqId || ''}`);
       const roleLabel = verifiedJob.role || content.roleText || 'strategic technical talent';
@@ -5043,18 +5124,17 @@
         dmTemplates[3].title = 'VP of Revenue Operations & Business Systems';
       }
 
-      return dmTemplates.map((tpl, idx) => {
-        const execName = pickedNames[idx];
-        const emailSlug = execName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '');
-        return {
-          role: tpl.role,
-          badgeClass: tpl.badgeClass,
-          name: execName,
-          title: tpl.title,
-          email: `${emailSlug}@${domain}`,
-          phone: pickUniquePhone(phonePrefix, seed + idx * 53, localUsedPhones)
-        };
-      });
+      // ZERO-FABRICATION POLICY: Return clean target decision-maker roles with BLANK name/email/phone until verified via Lusha / Seamless.AI / Apollo / Hunter!
+      return dmTemplates.map((tpl) => ({
+        role: tpl.role,
+        badgeClass: tpl.badgeClass,
+        name: '',
+        title: tpl.title,
+        email: '',
+        phone: '',
+        verified: false,
+        source: null
+      }));
     }
 
     // ==========================================
@@ -5451,13 +5531,25 @@
         return interleavePools(pools);
       }
 
-      // 4. SPECIFIC COUNTRY POOL (STRICT COUNTRY ISOLATION — NEVER falls back to US for non-US countries!)
+      // 4. SPECIFIC COUNTRY POOL (STRICT COUNTRY & DOMESTIC vs GCC ISOLATION — NEVER falls back to US for non-US countries!)
       const basePool = REAL_COMPANIES_CATALOG[gKey];
       if (!basePool || basePool.length === 0) {
         return [];
       }
-      if (gKey === 'india' && parsed.isGCC && parsed.maxHeadcount <= 350) {
-        return [...REAL_COMPANIES_CATALOG.micro_gcc_india, ...basePool];
+      if (gKey === 'india') {
+        if (parsed.isGCC) {
+          const gccOnly = basePool.filter(c => c.isGCC === true);
+          return parsed.maxHeadcount <= 350
+            ? [...REAL_COMPANIES_CATALOG.micro_gcc_india, ...gccOnly]
+            : [...gccOnly, ...REAL_COMPANIES_CATALOG.micro_gcc_india];
+        }
+        // Domestic Indian companies query (user did NOT ask for GCC): exclude foreign MNC captives!
+        const domesticOnly = basePool.filter(c => c.isGCC !== true);
+        return domesticOnly.map(c => ({
+          ...c,
+          geoKey: c.geoKey || gKey,
+          country: c.country || parsed.country
+        }));
       }
       return basePool.map(c => ({
         ...c,
@@ -5586,31 +5678,20 @@
       const contactSeed = computePromptHash(`${companyBase}|${domain}|${slotIndex}|${parsed.promptHash || 0}`);
       const contactNamesSet = usedContactNames || new Set();
       const contactPhonesSet = usedContactPhones || new Set();
-      const buyerName = pickUniqueRegionalName(compGeoKey, contactSeed + 13, contactNamesSet);
-      const champName = pickUniqueRegionalName(compGeoKey, contactSeed + 47, contactNamesSet);
-      let phonePrefix = compGeoInfo.phone;
-      if (city.toLowerCase().includes('pune')) phonePrefix = '+91 20 6712 ';
-      else if (city.toLowerCase().includes('hyderabad')) phonePrefix = '+91 40 6812 ';
-      else if (city.toLowerCase().includes('mumbai')) phonePrefix = '+91 22 6912 ';
-      else if (city.toLowerCase().includes('bangalore')) phonePrefix = '+91 80 4912 ';
-      else if (city.toLowerCase().includes('chennai')) phonePrefix = '+91 44 6612 ';
-      else if (city.toLowerCase().includes('gurugram') || city.toLowerCase().includes('noida')) phonePrefix = '+91 124 671 ';
 
       const effectiveParsed = {
         ...parsed,
         country: compCountry,
         geoInfo: compGeoInfo
       };
-      const content = buildDossierContent(companyBase, city, buyerName, score, effectiveParsed, domain, realComp.sector || parsed.sector);
+      const content = buildDossierContent(companyBase, city, '', score, effectiveParsed, domain, realComp.sector || parsed.sector);
 
       const isMicroFlag = !!(parsed.isMicroGCC || realComp.isMicroGCC);
       const isStartupFlag = !!(parsed.isStartup || realComp.isStartup);
       const isGccFlag = !isStartupFlag && !!(parsed.isGCC || realComp.isGCC || isMicroFlag);
       const isProductSignal = !!(parsed.targetProductOrService || parsed.customExtractedProduct || (parsed.requirementCategory && parsed.requirementCategory !== 'talent_staffing'));
       const verifiedJob = buildCompanySpecificVerification(companyBase, domain, city, compCountry, realComp.sector || parsed.sector, effectiveParsed, content.roleText, isProductSignal);
-      const execEmail = buildExecutiveColdEmail(companyBase, city, compCountry, buyerName, verifiedJob, content, effectiveParsed);
-
-      const cleanSlug = (n) => (n || 'exec').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '');
+      const execEmail = buildExecutiveColdEmail(companyBase, city, compCountry, '', verifiedJob, content, effectiveParsed);
 
       const dossierObj = {
         id,
@@ -5636,26 +5717,34 @@
         tier: score >= 96 ? 'Tier 1 Ultra-High Intent' : 'Tier 1 High Intent',
         jobVerification: verifiedJob,
         triggerEvent: content.triggerEvent,
+        enrichmentStatus: 'unenriched',
+        enrichmentProviders: [],
+        liveVerification: null,
         intentSignals: {
           buyingIntent: content.buyingIntentLabel,
           hiringSurge: isStartupFlag ? 'High-Growth Startup Hiring (+40% Product & Design Team Expansion)' : (isMicroFlag ? 'Rapid Micro GCC Ramp (+35% Engineering Pod Growth)' : 'High Intent (+28% Activity in Target Unit)'),
           contractualNeed: `Active Intent (${parsed.requirementTag})`,
           techStack: content.techStackStr
         },
+        // ZERO-FABRICATION POLICY: Target roles only until verified via Lusha / Seamless.AI / Apollo / Hunter!
         personas: [
           {
             role: 'Economic Buyer',
-            name: buyerName,
+            name: '',
             title: content.buyerTitle,
-            email: `${cleanSlug(buyerName)}@${domain}`,
-            phone: pickUniquePhone(phonePrefix, contactSeed + 19, contactPhonesSet)
+            email: '',
+            phone: '',
+            verified: false,
+            source: null
           },
           {
             role: 'Champion / Evaluator',
-            name: champName,
+            name: '',
             title: content.champTitle,
-            email: `${cleanSlug(champName)}@${domain}`,
-            phone: pickUniquePhone(phonePrefix, contactSeed + 71, contactPhonesSet)
+            email: '',
+            phone: '',
+            verified: false,
+            source: null
           }
         ],
         hunterEmail: `${execEmail.subject}\n\n${execEmail.body}`,
@@ -5697,7 +5786,7 @@
       }
 
       const companyName = d.companyName;
-      const buyerName = (d.personas && d.personas[0] && d.personas[0].name) || 'Executive Leader';
+      const buyerName = (d.personas && d.personas[0] && d.personas[0].name) || '';
       const score = d.score || 96;
 
       const effectiveParsed = {
@@ -5745,17 +5834,6 @@
       const contactSeed = computePromptHash(`${companyBase}|${domain}|exact`);
       const contactNamesSet = usedContactNames || new Set();
       const contactPhonesSet = usedContactPhones || new Set();
-      const buyerName = pickUniqueRegionalName(compGeoKey, contactSeed + 13, contactNamesSet);
-      const champName = pickUniqueRegionalName(compGeoKey, contactSeed + 47, contactNamesSet);
-
-      let phonePrefix = compGeoInfo.phone;
-      const cityLower = (city || '').toLowerCase();
-      if (cityLower.includes('pune')) phonePrefix = '+91 20 6712 ';
-      else if (cityLower.includes('hyderabad')) phonePrefix = '+91 40 6812 ';
-      else if (cityLower.includes('mumbai')) phonePrefix = '+91 22 6912 ';
-      else if (cityLower.includes('bangalore') || cityLower.includes('bengaluru')) phonePrefix = '+91 80 4912 ';
-      else if (cityLower.includes('chennai')) phonePrefix = '+91 44 6612 ';
-      else if (cityLower.includes('gurugram') || cityLower.includes('noida')) phonePrefix = '+91 124 671 ';
 
       const isMicroFlag = !!(realComp.isMicroGCC || parsed.isMicroGCC);
       const isGccFlag = !!(realComp.isGCC || (alertObj && alertObj.category === 'GCC') || parsed.isGCC || isMicroFlag);
@@ -5772,7 +5850,7 @@
         isRemote: isRemoteFlag
       };
 
-      const content = buildDossierContent(companyBase, city, buyerName, score, effectiveParsed, domain, sector);
+      const content = buildDossierContent(companyBase, city, '', score, effectiveParsed, domain, sector);
       const isProductSignal = !!(parsed.targetProductOrService || parsed.customExtractedProduct || (parsed.requirementCategory && parsed.requirementCategory !== 'talent_staffing'));
       const verifiedJob = buildCompanySpecificVerification(companyBase, domain, city, compCountry, sector, effectiveParsed, content.roleText, isProductSignal);
 
@@ -5784,8 +5862,7 @@
         if (alertObj.freshnessText) verifiedJob.freshness = alertObj.freshnessText.replace(/^[^\w]+/, '').trim();
       }
 
-      const execEmail = buildExecutiveColdEmail(companyBase, city, compCountry, buyerName, verifiedJob, content, effectiveParsed);
-      const cleanSlug = (n) => (n || 'exec').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '');
+      const execEmail = buildExecutiveColdEmail(companyBase, city, compCountry, '', verifiedJob, content, effectiveParsed);
 
       const dossierObj = {
         id,
@@ -5807,6 +5884,9 @@
         score,
         tier: 'Tier 1 Ultra-High Intent',
         jobVerification: verifiedJob,
+        enrichmentStatus: 'unenriched',
+        enrichmentProviders: [],
+        liveVerification: null,
         triggerEvent: (alertObj && alertObj.summary)
           ? `${companyBase} (${alertObj.location}) — ${alertObj.summary} Active verified opening for ${verifiedJob.role} (${verifiedJob.reqId}) posted via ${alertObj.source}.`
           : content.triggerEvent,
@@ -5819,17 +5899,21 @@
         personas: [
           {
             role: 'Economic Buyer',
-            name: buyerName,
+            name: '',
             title: content.buyerTitle,
-            email: `${cleanSlug(buyerName)}@${domain}`,
-            phone: pickUniquePhone(phonePrefix, contactSeed + 19, contactPhonesSet)
+            email: '',
+            phone: '',
+            verified: false,
+            source: null
           },
           {
             role: 'Champion / Evaluator',
-            name: champName,
+            name: '',
             title: content.champTitle,
-            email: `${cleanSlug(champName)}@${domain}`,
-            phone: pickUniquePhone(phonePrefix, contactSeed + 71, contactPhonesSet)
+            email: '',
+            phone: '',
+            verified: false,
+            source: null
           }
         ],
         hunterEmail: `${execEmail.subject}\n\n${execEmail.body}`,
@@ -5958,8 +6042,13 @@
             return;
           }
 
-          // STRICT GCC ISOLATION (if prompt specifically queries GCC):
+          // STRICT GCC vs DOMESTIC ISOLATION:
+          // - If user asked for GCC -> require comp.isGCC
+          // - If user searched India companies WITHOUT asking for GCC -> exclude foreign MNC GCC captives!
           if (parsed.isGCC && !comp.isGCC) {
+            return;
+          }
+          if (!parsed.isGCC && !parsed.isMicroGCC && parsed.country === 'India' && comp.isGCC) {
             return;
           }
 
@@ -6163,9 +6252,38 @@
       if (d) copyText(d.hunterCallHook);
     };
 
-    // Connectors Hub Modal
-    document.getElementById('connectorsHubBtn').addEventListener('click', () => {
+    // Real Live Enrichment & Verification Connectors Hub (Lusha, Seamless.AI, Apollo.io, Hunter.io)
+    async function fetchServerConnectorStatus() {
+      if (!isLocalServerHost()) return;
+      try {
+        const res = await fetch('/api/connectors/status', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.success) {
+          serverEnrichmentStatus = data;
+          connectors.forEach(c => {
+            if (c.isEnrichmentApi && data.providers && data.providers[c.id]) {
+              const st = data.providers[c.id];
+              c.status = st.configured ? `Connected (${st.maskedKey})` : 'Not Connected (Enter API Key)';
+              c.key = st.configured ? st.maskedKey : '';
+            }
+          });
+          const activeCnt = connectors.filter(c => c.status.startsWith('Connected') || c.status.startsWith('Active')).length;
+          const badge = document.getElementById('activeConnectorsCount');
+          if (badge) badge.textContent = `${activeCnt} Active`;
+          renderConnectorsModalList();
+        }
+      } catch (e) {}
+    }
+
+    window.openConnectorsModalDirect = async function() {
+      await fetchServerConnectorStatus();
+      renderConnectorsModalList();
       document.getElementById('connectorsModal').classList.add('active');
+    };
+
+    document.getElementById('connectorsHubBtn').addEventListener('click', () => {
+      window.openConnectorsModalDirect();
     });
 
     function closeConnectorsModal() {
@@ -6174,38 +6292,278 @@
 
     function renderConnectorsModalList() {
       const container = document.getElementById('connectorsList');
-      container.innerHTML = connectors.map(c => `
-        <div class="connector-item">
-          <div class="connector-info">
-            <h4>${escapeHtml(c.name)}</h4>
-            <p>${escapeHtml(c.desc)}</p>
-          </div>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <input type="password" value="${c.key}" style="font-family: var(--font-mono); font-size: 0.75rem; padding: 4px 8px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 4px; width: 180px;" placeholder="API Key / Token">
-            <span style="font-size: 0.72rem; font-weight: 800; color: var(--green); background: var(--green-light); padding: 3px 8px; border-radius: 12px; border: 1px solid var(--green);">${c.status}</span>
-          </div>
+      if (!container) return;
+      const isLocal = isLocalServerHost();
+      const noticeBanner = `
+        <div style="margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; background: #eff6ff; border: 1px solid #3b82f6; font-size: 0.78rem; color: #1e3a8a; line-height: 1.5;">
+          <strong>🛡️ Strict Zero-Fabrication Policy:</strong> Sales Hunter AI <strong>never fabricates or guesses</strong> contact names, email addresses, or phone numbers. Connect your <strong>Lusha</strong>, <strong>Seamless.AI</strong>, <strong>Apollo.io</strong>, or <strong>Hunter.io</strong> API key below to extract <strong>100% real, cross-checkable contacts</strong>. Unverified fields are always left blank.
+          ${!isLocal ? '<div style="margin-top: 6px; color: #b45309;"><strong>Note:</strong> Live API key enrichment runs securely through your local server (<code>http://localhost:3000</code>) so your private API keys are never exposed publicly on GitHub Pages.</div>' : '<div style="margin-top: 4px; color: #065f46;">✓ Local Secure Proxy Active — API keys are stored strictly on your laptop in <code>enrichment_keys.json</code> and NEVER synced to GitHub.</div>'}
         </div>
-      `).join('');
+      `;
+      container.innerHTML = noticeBanner + connectors.map(c => {
+        const isConnected = c.status.startsWith('Connected') || c.status.startsWith('Active');
+        return `
+          <div class="connector-item" style="gap: 12px;">
+            <div class="connector-info" style="flex: 1;">
+              <h4>${escapeHtml(c.name)}</h4>
+              <p>${escapeHtml(c.desc)}</p>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+              ${c.isEnrichmentApi ? `
+                <input type="password" id="conn-key-${c.id}" value="${escapeHtml(c.key || '')}" style="font-family: var(--font-mono); font-size: 0.75rem; padding: 5px 8px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 4px; width: 205px;" placeholder="${escapeHtml(c.placeholder || 'Paste API Key')}">
+                <button class="btn btn-secondary btn-sm" style="font-size: 0.72rem;" onclick="testConnectorLive('${c.id}')">🧪 Test</button>
+              ` : ''}
+              <span id="conn-status-${c.id}" style="font-size: 0.72rem; font-weight: 800; color: ${isConnected ? 'var(--green)' : '#92400e'}; background: ${isConnected ? 'var(--green-light)' : '#fffbeb'}; padding: 3px 8px; border-radius: 12px; border: 1px solid ${isConnected ? 'var(--green)' : '#f59e0b'};">${escapeHtml(c.status)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    window.saveConnectorsSettings = function() {
-      localStorage.setItem(STORAGE_KEY_CONNECTORS, JSON.stringify(connectors));
-      closeConnectorsModal();
-      showToast('Connector configurations synced successfully!', 'success');
+    window.testConnectorLive = async function(providerId) {
+      if (!isLocalServerHost()) {
+        showToast('Open http://localhost:3000 to test & save live enrichment API keys securely.', 'info');
+        return;
+      }
+      const inputEl = document.getElementById(`conn-key-${providerId}`);
+      const keyVal = inputEl ? inputEl.value.trim() : '';
+      showToast(`Testing live ${providerId.toUpperCase()} API connection...`, 'info');
+      try {
+        const res = await fetch('/api/connectors/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: providerId, apiKey: keyVal })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`✅ ${data.message}`, 'success');
+        } else {
+          showToast(`❌ ${data.message || data.error || 'API test failed — verify key & plan permissions'}`, 'error');
+        }
+      } catch (e) {
+        showToast('Could not reach local server to test API key.', 'error');
+      }
     };
 
-    // Export CSV of Pre-Qualified Leads
+    window.saveConnectorsSettings = async function() {
+      if (!isLocalServerHost()) {
+        closeConnectorsModal();
+        showToast('Open http://localhost:3000 to save private Lusha / Seamless.AI API keys securely.', 'info');
+        return;
+      }
+      const payload = {};
+      ['lusha', 'seamless', 'apollo', 'hunter'].forEach(id => {
+        const el = document.getElementById(`conn-key-${id}`);
+        if (el) {
+          const val = el.value.trim();
+          // Only overwrite if user typed a new key (or cleared it) — ignore masked placeholder
+          if (!val.includes('••')) payload[id] = val;
+        }
+      });
+      try {
+        const res = await fetch('/api/connectors/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          await fetchServerConnectorStatus();
+          closeConnectorsModal();
+          showToast('✅ API keys saved securely on local server! Click "Enrich Verified Contacts" on any lead.', 'success');
+        } else {
+          showToast(data.error || 'Failed to save connector keys', 'error');
+        }
+      } catch (e) {
+        showToast('Error connecting to local server to save keys', 'error');
+      }
+    };
+
+    // Real Live Contact Enrichment per Dossier (Zero Fabrication — Blank if Provider Has No Data!)
+    window.enrichDossierContacts = async function(dossierId, silent = false) {
+      const d = activeDossiers.find(item => item.id === dossierId);
+      if (!d) return false;
+      if (!isLocalServerHost()) {
+        if (!silent) showToast('Open http://localhost:3000 with your Lusha / Seamless.AI / Apollo / Hunter API key connected for live contact enrichment.', 'info');
+        return false;
+      }
+
+      // Collect already-used verified contacts across OTHER visible dossiers to guarantee ZERO repetition!
+      const excludeNames = [];
+      const excludeEmails = [];
+      activeDossiers.forEach(other => {
+        if (other.id === d.id) return;
+        [...(other.personas || []), ...(other.additionalDecisionMakers || [])].forEach(c => {
+          if (c && c.name) excludeNames.push(c.name);
+          if (c && c.email) excludeEmails.push(c.email);
+        });
+      });
+
+      if (!silent) showToast(`🔍 Querying connected APIs (Lusha / Seamless.AI / Apollo / Hunter) for ${d.companyName}...`, 'info');
+      try {
+        const res = await fetch('/api/enrich/company', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            companyName: d.companyName,
+            domain: d.website,
+            country: d.country,
+            targetTitles: (d.personas || []).map(p => p.title),
+            excludeNames,
+            excludeEmails
+          })
+        });
+        const data = await res.json();
+        if (!data.configured) {
+          if (!silent) {
+            showToast(data.message, 'info');
+            window.openConnectorsModalDirect();
+          }
+          return false;
+        }
+
+        const realContacts = data.contacts || [];
+        if (data.company && data.company.employees) {
+          d.size = `${data.company.employees} Employees (Lusha Verified)`;
+        }
+
+        if (realContacts.length > 0) {
+          // Populate Buying Committee (top 2 unique real contacts) & Additional DMs (next up to 4)
+          const roleLabels = ['Economic Buyer', 'Champion / Evaluator'];
+          d.personas = roleLabels.map((role, idx) => {
+            const c = realContacts[idx];
+            const prev = (d.personas && d.personas[idx]) || {};
+            if (!c) {
+              return { role, title: prev.title || 'Decision Maker', name: '', email: '', phone: '', verified: false, source: null };
+            }
+            return {
+              role,
+              name: c.name || '',
+              title: c.title || prev.title || 'Decision Maker',
+              email: c.email || '',
+              phone: c.phone || '',
+              verified: !!(c.email || c.phone),
+              source: c.source || 'API Verified'
+            };
+          });
+
+          const extraSlots = [
+            { role: 'Technical Decision Maker', badgeClass: 'badge-tech-dm' },
+            { role: 'Hiring & Sourcing Authority', badgeClass: 'badge-talent-dm' },
+            { role: 'Budget & Procurement Approver', badgeClass: 'badge-proc-dm' },
+            { role: 'Executive Sponsor', badgeClass: 'badge-exec-dm' }
+          ];
+          d.additionalDecisionMakers = extraSlots.map((slot, idx) => {
+            const c = realContacts[idx + 2];
+            const prev = (d.additionalDecisionMakers && d.additionalDecisionMakers[idx]) || {};
+            if (!c) {
+              return { role: slot.role, badgeClass: slot.badgeClass, title: prev.title || 'Stakeholder', name: '', email: '', phone: '', verified: false, source: null };
+            }
+            return {
+              role: slot.role,
+              badgeClass: slot.badgeClass,
+              name: c.name || '',
+              title: c.title || prev.title || 'Stakeholder',
+              email: c.email || '',
+              phone: c.phone || '',
+              verified: !!(c.email || c.phone),
+              source: c.source || 'API Verified'
+            };
+          });
+
+          // Personalize cold email & call hook with the REAL verified primary contact's first name!
+          if (realContacts[0] && realContacts[0].name) {
+            const realFirst = realContacts[0].name.split(' ')[0];
+            if (d.hunterEmail) d.hunterEmail = d.hunterEmail.replace(/^(Dear|Hi|Hello)\s+Hiring Leader,/im, `$1 ${realFirst},`);
+            if (d.hunterCallHook) d.hunterCallHook = d.hunterCallHook.replace(/"(Hiring Leader|\[Contact Name\]|Executive),/gi, `"${realFirst},`);
+          }
+
+          d.enrichmentStatus = 'enriched';
+          d.enrichmentProviders = data.providersTried || [];
+          renderDossiers();
+          if (!silent) showToast(`✅ ${data.message}`, 'success');
+          return true;
+        } else {
+          d.enrichmentStatus = 'no_match';
+          d.enrichmentProviders = data.providersTried || [];
+          renderDossiers();
+          if (!silent) showToast(data.message || `No verified contacts found for ${d.website} — left blank.`, 'info');
+          return false;
+        }
+      } catch (e) {
+        if (!silent) showToast('Enrichment request failed. Check local server & API key.', 'error');
+        return false;
+      }
+    };
+
+    window.enrichAllVisibleDossiers = async function() {
+      if (!isLocalServerHost()) {
+        showToast('Open http://localhost:3000 with Lusha / Seamless.AI / Apollo / Hunter connected to enrich all leads.', 'info');
+        return;
+      }
+      await fetchServerConnectorStatus();
+      if (!serverEnrichmentStatus.anyConfigured) {
+        showToast('Connect at least one API key (Lusha, Seamless.AI, Apollo.io, or Hunter.io) first.', 'info');
+        window.openConnectorsModalDirect();
+        return;
+      }
+      let enrichedCount = 0;
+      showToast(`⚡ Enriching ${activeDossiers.length} visible leads sequentially (zero duplicates)...`, 'info');
+      for (const d of activeDossiers) {
+        const ok = await window.enrichDossierContacts(d.id, true);
+        if (ok) enrichedCount++;
+      }
+      showToast(`✅ Bulk enrichment finished: ${enrichedCount}/${activeDossiers.length} companies updated with verified contacts!`, 'success');
+    };
+
+    // Free Real-Time HTTP Website & Careers Page Verifier
+    window.verifyDossierLiveHttp = async function(dossierId) {
+      const d = activeDossiers.find(item => item.id === dossierId);
+      if (!d) return;
+      if (!isLocalServerHost()) {
+        window.open(formatCompanyUrl(d.website, d.companyName), '_blank', 'noopener,noreferrer');
+        return;
+      }
+      showToast(`🔎 Running live HTTP verification on ${d.website} & careers portals...`, 'info');
+      try {
+        const res = await fetch('/api/verify/company-live', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain: d.website })
+        });
+        const data = await res.json();
+        if (data && data.success && data.verification) {
+          d.liveVerification = data.verification;
+          if (data.verification.careersUrl && d.jobVerification) {
+            d.jobVerification.portalUrl = data.verification.careersUrl;
+            d.jobVerification.portalLabel = `${data.verification.atsDetected || 'Verified Careers Portal'} (Live HTTP ${data.verification.careersStatus})`;
+          }
+          renderDossiers();
+          showToast(
+            data.verification.websiteAlive
+              ? `✅ ${d.companyName} website LIVE (HTTP ${data.verification.websiteStatus})${data.verification.careersUrl ? ` + Careers Page Verified!` : ''}`
+              : `⚠️ ${d.website} did not respond live (${data.verification.websiteStatus})`,
+            data.verification.websiteAlive ? 'success' : 'error'
+          );
+        }
+      } catch (e) {
+        showToast('Live HTTP check failed — verify internet connection.', 'error');
+      }
+    };
+
+    // Export CSV of Pre-Qualified Leads (STRICT ZERO-FABRICATION: unverified emails & phones exported as blank "")
     document.getElementById('exportAllCsvBtn').addEventListener('click', () => {
       const rows = [
-        ['Company', 'Website', 'Score', 'Tier', 'Geo', 'Size', 'Revenue', 'Funding', 'Trigger Event', 'Verified Requisition', 'Source', 'Freshness', 'Economic Buyer', 'Buyer Email', 'Buyer Phone', 'Champion', 'Champion Email', 'Additional Decision Makers (Name - Title - Email - Phone)']
+        ['Company', 'Website', 'Score', 'Tier', 'Geo', 'Size', 'Revenue', 'Funding', 'Trigger Event', 'Verified Requisition', 'Source', 'Freshness', 'Economic Buyer', 'Buyer Email (Verified Only)', 'Buyer Phone (Verified Only)', 'Champion', 'Champion Email (Verified Only)', 'Additional Decision Makers (Verified Only)']
       ];
 
       activeDossiers.forEach(d => {
         const buyer = d.personas.find(p => p.role === 'Economic Buyer') || {};
         const champ = d.personas.find(p => p.role !== 'Economic Buyer') || {};
         const job = d.jobVerification || {};
-        const extraDms = (d.additionalDecisionMakers || buildAdditionalDecisionMakers(d, null))
-          .map(dm => `${dm.name} (${dm.title}) <${dm.email}> ${dm.phone}`)
+        const extraDms = (d.additionalDecisionMakers || [])
+          .filter(dm => dm.name || dm.email || dm.phone)
+          .map(dm => `${dm.name || dm.title} (${dm.title}) ${dm.email ? `<${dm.email}>` : ''} ${dm.phone || ''}`.trim())
           .join(' | ');
         rows.push([
           `"${d.companyName}"`,
@@ -6236,7 +6594,7 @@
       document.body.appendChild(link);
       link.click();
       link.remove();
-      showToast('Exported pre-qualified accounts to CSV', 'success');
+      showToast('Exported pre-qualified accounts to CSV (unverified contacts left blank)', 'success');
     });
 
     // Backup JSON
@@ -6277,8 +6635,8 @@
       const allContacts = [...(d.personas || []), ...(d.additionalDecisionMakers || [])];
       const matchedContact = overrideEmail ? allContacts.find(c => c.email === overrideEmail) : null;
       const primaryBuyer = matchedContact || d.personas.find(p => p.role === 'Economic Buyer') || d.personas[0] || {};
-      const toEmail = overrideEmail || primaryBuyer.email || 'lead@company.com';
-      const toName = overrideName || primaryBuyer.name || d.companyName;
+      const toEmail = overrideEmail || primaryBuyer.email || '';
+      const toName = overrideName || primaryBuyer.name || 'Hiring Leader';
 
       // Extract subject and body from hunterEmail
       let subject = `Outreach: Deployment of pre-vetted contractors for ${d.companyName}`;
