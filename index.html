@@ -2560,18 +2560,26 @@
 
           <!-- Career Page & Verified Signal Details -->
           ${d.jobVerification ? `
-            <div class="job-verification-box">
+            <div class="job-verification-box" style="${d.liveOpeningVerified ? 'background: #ecfdf5; border-color: #10b981;' : ''}">
               <div class="job-verification-details">
-                🔍 <strong>${escapeHtml(d.jobVerification.label || 'Verified Live Requisition')}:</strong> ${escapeHtml(d.jobVerification.role)}
+                ${d.liveOpeningVerified ? '<span style="display:inline-block; font-size:0.68rem; font-weight:800; background:#059669; color:#fff; padding:1px 7px; border-radius:10px; margin-right:6px;">✅ LIVE OPENING VERIFIED</span>' : '🔍 '}
+                <strong>${escapeHtml(d.jobVerification.label || 'Verified Live Requisition')}:</strong> ${escapeHtml(d.jobVerification.role)}
                 ${d.jobVerification.reqId ? `<span style="font-family: var(--font-mono); font-size: 0.72rem; background: var(--surface); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; margin-left: 6px; color: var(--blue);">${escapeHtml(d.jobVerification.reqId)}</span>` : ''}
                 <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
                   <span><strong>Source:</strong> ${escapeHtml(d.jobVerification.source)}</span>
+                  ${d.jobVerification.liveJobUrl ? `<span>|</span> <a href="${escapeHtml(d.jobVerification.liveJobUrl)}" target="_blank" rel="noopener noreferrer" style="color: #047857; font-weight: 800; text-decoration: underline;">🔗 Cross-Check Live Job Posting ↗</a>` : ''}
                   ${d.jobVerification.portalUrl ? `<span>|</span> <a href="${escapeHtml(d.jobVerification.portalUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--blue); font-weight: 700; text-decoration: none;">🌐 ${escapeHtml(d.jobVerification.portalLabel || 'Official Careers Portal')} ↗</a>` : ''}
                   <span>|</span>
                   <span><strong>Tag:</strong> ${escapeHtml(d.jobVerification.contractTag)}</span>
                 </div>
+                ${(d.liveOpeningsList && d.liveOpeningsList.length > 1) ? `
+                  <div style="font-size: 0.72rem; color: #065f46; margin-top: 5px; padding-top: 4px; border-top: 1px dashed #10b981;">
+                    <strong>+${d.liveOpeningsList.length - 1} Additional Live Openings at ${escapeHtml(d.companyName)}:</strong>
+                    ${d.liveOpeningsList.slice(1, 4).map(o => o.jobUrl ? `<a href="${escapeHtml(o.jobUrl)}" target="_blank" rel="noopener noreferrer" style="color:#047857; margin-left:6px; text-decoration:underline;">${escapeHtml(o.title)} ↗</a>` : `<span style="margin-left:6px;">${escapeHtml(o.title)}</span>`).join(' • ')}
+                  </div>
+                ` : ''}
               </div>
-              <span class="job-freshness-badge">⚡ ${escapeHtml(d.jobVerification.freshness)}</span>
+              <span class="job-freshness-badge" style="${d.liveOpeningVerified ? 'background:#059669; color:#fff; border-color:#047857;' : ''}">⚡ ${escapeHtml(d.jobVerification.freshness)}</span>
             </div>
           ` : ''}
 
@@ -4517,9 +4525,9 @@
       const p = promptText.toLowerCase();
       const promptHash = computePromptHash(p);
 
-      // 1. Desired lead count (Supports up to 20 accounts per prompt)
+      // 1. Desired lead count (Supports up to 50 verified accounts per prompt)
       const countMatch = p.match(/(?:find|show|give|fetch|get|generate)\s*(?:me\s*)?(\d+)/i) || p.match(/(\d+)\s*(?:companies|leads|accounts|firms|startups|gccs|gcc|micro[\s-]?gccs?|enterprises)/i);
-      const count = countMatch ? Math.min(Math.max(parseInt(countMatch[1]), 1), 20) : 5;
+      const count = countMatch ? Math.min(Math.max(parseInt(countMatch[1]), 1), 50) : 5;
 
       // 2. Micro GCC, GCC, Startup & Enterprise Detection
       const isMicroGCC = /\b(micro[\s-]?gccs?|small[\s-]?gccs?|mini[\s-]?gccs?|boutique[\s-]?gccs?|emerging[\s-]?gccs?|startup[\s-]?gccs?|early[\s-]?stage[\s-]?gccs?|mid[\s-]?market[\s-]?gccs?|new[\s-]?gccs?|nano[\s-]?gccs?|lean[\s-]?gccs?)\b/i.test(p);
@@ -6533,15 +6541,151 @@
 
     // Track active telemetry execution timer so rapid query changes never collide or show stale data
     let activeExecutionInterval = null;
+    let activeSearchSeq = 0;
 
-    // Master Sales Intelligence Execution Pipeline (Universal Multi-Offering)
+    function buildLiveJobKeywords(parsed) {
+      if (parsed.roleKey === 'ui_ux') return 'UI UX Designer';
+      if (parsed.roleKey === 'qa_automation') return 'QA Automation SDET';
+      if (parsed.roleKey === 'digital_marketing') return 'Digital Marketing';
+      if (parsed.roleKey === 'product_management') return 'Product Manager';
+      if (parsed.explicitTechStack && parsed.explicitTechStack.length > 0) {
+        return parsed.explicitTechStack.slice(0, 3).join(' ');
+      }
+      if (parsed.targetRoleInfo) return parsed.targetRoleInfo.label;
+      if (parsed.sector === 'fintech') return 'Fintech';
+      if (parsed.sector === 'cybersecurity') return 'Cybersecurity Engineer';
+      if (parsed.sector === 'ai_data') return 'AI Data Engineer';
+      if (parsed.sector === 'healthcare') return 'Healthcare Technology';
+      if (parsed.sector === 'logistics') return 'Supply Chain Technology';
+      if (parsed.sector === 'ecommerce') return 'Ecommerce Product Engineer';
+      if (parsed.isMicroGCC || parsed.isGCC) return 'Software Engineer';
+      return 'Software Engineer';
+    }
+
+    function buildKnownDomainsLookup() {
+      const map = {};
+      for (const poolKey of Object.keys(REAL_COMPANIES_CATALOG)) {
+        for (const item of (REAL_COMPANIES_CATALOG[poolKey] || [])) {
+          if (item && item.name && item.website) {
+            const k = item.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (k && !map[k]) map[k] = normalizeDomain(item.website);
+          }
+        }
+      }
+      return map;
+    }
+
+    function buildLiveVerifiedHiringDossier(liveComp, idx, parsed) {
+      const pJob = liveComp.primaryJob || (liveComp.openings && liveComp.openings[0]) || {};
+      const companyName = liveComp.companyName || 'Verified Company';
+      const domain = normalizeDomain(liveComp.website || '');
+      const locStr = liveComp.location || (parsed.targetCity ? `${parsed.targetCity}, ${parsed.country}` : parsed.country);
+      const city = locStr.split(',')[0].trim() || parsed.targetCity || parsed.country;
+      const compCountry = parsed.country !== 'Global' ? parsed.country : (liveComp.country || 'Global');
+      const verifiedLeaders = domain ? getVerifiedLeadersForDomain(domain) : [];
+      const primaryLeader = verifiedLeaders[0] || null;
+      const secondaryLeader = verifiedLeaders[1] || null;
+
+      const content = buildDossierContent(companyName, city, primaryLeader ? primaryLeader.name : '', 97, parsed, domain || null, parsed.sector);
+      const openingsCount = (liveComp.openings || []).length;
+      const dateLabel = pJob.postedAt
+        ? `Posted ${pJob.postedAt}${pJob.postedText ? ` (${pJob.postedText})` : ''}`
+        : (pJob.postedText || 'Active Live Opening');
+
+      const verifiedJob = {
+        label: `Verified Live Opening (${openingsCount} Active ${openingsCount === 1 ? 'Role' : 'Roles'})`,
+        role: pJob.title || content.roleText,
+        reqId: '',
+        source: `${pJob.sourceBoard || 'Live Job Feed'} — ${locStr}`,
+        liveJobUrl: pJob.jobUrl || '',
+        portalUrl: domain ? `https://${domain}/careers` : '',
+        portalLabel: domain ? `${domain}/careers` : '',
+        freshness: dateLabel,
+        contractTag: pJob.isContractMatch ? 'Contract / Freelance Tagged' : (parsed.requirementTag || 'Active Live Hiring')
+      };
+
+      const execEmail = buildExecutiveColdEmail(companyName, city, compCountry, primaryLeader ? primaryLeader.name : '', verifiedJob, content, parsed);
+
+      const dossierObj = {
+        id: 7000 + idx,
+        companyName,
+        website: domain,
+        sector: parsed.sector,
+        country: compCountry,
+        geo: locStr,
+        region: parsed.region,
+        isGCC: parsed.isGCC,
+        isMicroGCC: parsed.isMicroGCC,
+        isStartup: parsed.isStartup,
+        isRemote: parsed.isRemote || /remote/i.test(`${locStr} ${pJob.title || ''}`),
+        liveOpeningVerified: true,
+        liveOpeningsList: liveComp.openings || [],
+        size: 'Live Hiring Verified (Enrich via Lusha/Apollo for HC)',
+        headcountNumber: parsed.minHeadcount || 200,
+        revenue: 'Active Hiring Account',
+        funding: 'Verified Live Opening on Public Job Feed',
+        score: 98 - (idx % 4),
+        tier: 'Tier 1 Live Verified Opening',
+        jobVerification: verifiedJob,
+        triggerEvent: `${companyName} (${locStr}) currently has a LIVE verified job posting for "${pJob.title || content.roleText}" (${dateLabel}). Confirmed active hiring signal — cross-check the live job posting directly above before outreach.`,
+        enrichmentStatus: 'unenriched',
+        enrichmentProviders: [],
+        liveVerification: null,
+        intentSignals: {
+          buyingIntent: `${98 - (idx % 4)}% (Confirmed Live Job Posting)`,
+          hiringSurge: `${openingsCount} Active Matching Opening${openingsCount === 1 ? '' : 's'} Found Live`,
+          contractualNeed: verifiedJob.contractTag,
+          techStack: content.techStackStr
+        },
+        personas: [
+          {
+            role: 'Economic Buyer',
+            name: primaryLeader ? primaryLeader.name : '',
+            title: primaryLeader ? primaryLeader.title : content.buyerTitle,
+            email: '',
+            phone: '',
+            verified: false,
+            nameVerified: !!primaryLeader,
+            source: null,
+            emailSource: null,
+            phoneSource: null
+          },
+          {
+            role: 'Champion / Evaluator',
+            name: secondaryLeader ? secondaryLeader.name : '',
+            title: secondaryLeader ? secondaryLeader.title : content.champTitle,
+            email: '',
+            phone: '',
+            verified: false,
+            nameVerified: !!secondaryLeader,
+            source: null,
+            emailSource: null,
+            phoneSource: null
+          }
+        ],
+        hunterEmail: `${execEmail.subject}\n\n${execEmail.body}`,
+        hunterCallHook: content.callHook,
+        closerBattlecard: {
+          discoveryQuestions: content.discoveryQuestions,
+          likelyObjections: content.objections,
+          competitorDisplacement: content.competitorDisplacement
+        }
+      };
+
+      dossierObj.additionalDecisionMakers = buildAdditionalDecisionMakers(dossierObj, parsed);
+      return dossierObj;
+    }
+
+    // Master Sales Intelligence Execution Pipeline (Live Verified Openings FIRST on Localhost — Zero Dead Leads!)
     function executeSalesIntelligence(promptText, forceCompanyId = null, forceCompanyName = null, forceAlert = null) {
       if (activeExecutionInterval) {
         clearInterval(activeExecutionInterval);
         activeExecutionInterval = null;
       }
+      const mySeq = ++activeSearchSeq;
 
       const parsed = parseSalesPrompt(promptText);
+      const isSingleCompanyInvestigation = !!(forceAlert || forceCompanyId || forceCompanyName);
 
       // Update UI Header Requirement Label
       const reqLabel = document.getElementById('requirementTitleLabel');
@@ -6551,14 +6695,15 @@
 
       // Immediately clear previous dossiers and show live scanning state for the new query
       const container = document.getElementById('dossierContainer');
+      const liveKeywords = buildLiveJobKeywords(parsed);
       if (container) {
         container.innerHTML = `
           <div style="text-align: center; padding: 36px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text);">
-            <div style="font-size: 1.4rem; margin-bottom: 8px;">⚡ Scanning Live Signals for Your New Query...</div>
-            <div style="font-size: 0.86rem; color: var(--text-muted); max-width: 680px; margin: 0 auto;">
-              Target: <strong>${escapeHtml(parsed.region)}</strong>${parsed.targetCity ? ` (${escapeHtml(parsed.targetCity)})` : ''} &bull;
-              Segment: <strong>${parsed.isStartup ? 'Funded Startups (20–250 HC)' : (parsed.isMicroGCC ? 'Micro GCC (25–220 HC)' : (parsed.isGCC ? 'GCC Captive' : escapeHtml(parsed.requirementTitle)))}</strong> &bull;
-              Count: <strong>${parsed.count} Accounts</strong>
+            <div style="font-size: 1.3rem; margin-bottom: 8px; font-weight: 800;">🔎 Scanning REAL Live Job Openings Across ${escapeHtml(parsed.targetCity || parsed.country)}...</div>
+            <div style="font-size: 0.86rem; color: var(--text-muted); max-width: 720px; margin: 0 auto;">
+              Live Query: <strong>"${escapeHtml(liveKeywords)}"</strong> in <strong>${escapeHtml(parsed.targetCity || parsed.region)}</strong> &bull;
+              Target: up to <strong>${parsed.count} Verified Hiring Companies</strong> &bull;
+              <em>Strictly excluding companies with 0 openings!</em>
             </div>
           </div>
         `;
@@ -6568,7 +6713,81 @@
       const telemetryLog = document.getElementById('telemetryLog');
       telemetryCard.classList.add('active');
       telemetryLog.innerHTML = '';
-      document.getElementById('telemetryStatusBadge').textContent = 'Live Querying...';
+      document.getElementById('telemetryStatusBadge').textContent = 'Scanning Live Job Openings...';
+
+      // LIVE REAL-TIME HIRING SEARCH FIRST (when running on localhost and not a single-company click)
+      const isProductOnlyQuery = !!(parsed.targetProductOrService || parsed.customExtractedProduct);
+      if (isLocalServerHost() && !isSingleCompanyInvestigation && !isProductOnlyQuery && typeof fetch === 'function') {
+        const pLower = (promptText || '').toLowerCase();
+        let maxDays = 30;
+        if (pLower.includes('24h') || pLower.includes('today') || pLower.includes('1 day')) maxDays = 1;
+        else if (pLower.includes('7 days') || pLower.includes('1 week') || pLower.includes('this week')) maxDays = 7;
+        else if (pLower.includes('2 weeks') || pLower.includes('14 days')) maxDays = 14;
+        const isContractReq = /\b(contract|freelance|c2h|temp|contractor|contingent)\b/i.test(pLower);
+
+        const pushLog = (msg) => {
+          const item = document.createElement('div');
+          item.className = 'telemetry-item';
+          item.innerHTML = `<span class="telemetry-time">[${new Date().toLocaleTimeString()}]</span> <span>${escapeHtml(msg)}</span>`;
+          telemetryLog.appendChild(item);
+          telemetryLog.scrollTop = telemetryLog.scrollHeight;
+        };
+
+        pushLog(`[Live Hiring Scanner] Querying real-time job boards for "${liveKeywords}" in ${parsed.targetCity || parsed.country} (window: <= ${maxDays} days, up to ${parsed.count} unique companies)...`);
+        pushLog(`[Zero-Dead-Lead Guard] Automatically excluding recruiting agencies and companies with 0 active openings...`);
+
+        fetch('/api/search/live-hiring', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            keywords: liveKeywords,
+            location: parsed.targetCity ? `${parsed.targetCity}, ${parsed.country}` : parsed.country,
+            country: parsed.country,
+            city: parsed.targetCity || '',
+            count: parsed.count,
+            maxDays,
+            isRemote: parsed.isRemote,
+            isContract: isContractReq,
+            knownDomains: buildKnownDomainsLookup()
+          })
+        })
+          .then(r => r.json())
+          .then(data => {
+            if (mySeq !== activeSearchSeq) return; // User started a newer query
+            if (data && data.success && Array.isArray(data.companies) && data.companies.length > 0) {
+              const liveDossiers = data.companies.map((c, idx) => buildLiveVerifiedHiringDossier(c, idx, parsed));
+              liveDossiers.slice(0, 8).forEach((d, idx) => {
+                pushLog(`[LIVE VERIFIED #${idx + 1}] ${d.companyName}${d.website ? ` (${d.website})` : ''} — "${d.jobVerification.role}" [${d.jobVerification.freshness}] ✓`);
+              });
+              if (liveDossiers.length > 8) {
+                pushLog(`[LIVE VERIFIED] ...plus ${liveDossiers.length - 8} more companies with active verified openings.`);
+              }
+              pushLog(`[Audit Complete] ${liveDossiers.length} REAL companies confirmed actively hiring "${liveKeywords}" in ${parsed.targetCity || parsed.country} (0 dead leads padded!).`);
+              document.getElementById('telemetryStatusBadge').textContent = `✅ ${liveDossiers.length} Live Verified Leads`;
+              activeDossiers = liveDossiers;
+              renderDossiers();
+              showToast(`✅ Found ${liveDossiers.length} REAL companies with verified live openings for "${liveKeywords}" in ${parsed.targetCity || parsed.country}!`, 'success');
+              const resHead = document.querySelector('.results-head');
+              if (resHead) resHead.scrollIntoView({ behavior: 'smooth' });
+            } else {
+              pushLog(`[Live Hiring Scanner] Live job boards returned 0 active openings for this exact filter right now (or momentarily rate-limited). Showing verified directory accounts marked "Click Verify Site & Careers Live" — please cross-check before outreach.`);
+              runDirectoryFallbackPipeline(promptText, parsed, forceCompanyId, forceCompanyName, forceAlert, mySeq);
+            }
+          })
+          .catch(() => {
+            if (mySeq !== activeSearchSeq) return;
+            runDirectoryFallbackPipeline(promptText, parsed, forceCompanyId, forceCompanyName, forceAlert, mySeq);
+          });
+        return;
+      }
+
+      runDirectoryFallbackPipeline(promptText, parsed, forceCompanyId, forceCompanyName, forceAlert, mySeq);
+    }
+
+    function runDirectoryFallbackPipeline(promptText, parsed, forceCompanyId, forceCompanyName, forceAlert, mySeq) {
+      if (mySeq !== activeSearchSeq) return;
+      const telemetryLog = document.getElementById('telemetryLog');
+      const isSingleCompanyInvestigation = !!(forceAlert || forceCompanyId || forceCompanyName);
 
       // 1. Score and rank candidates from MASTER_COMPANIES with STRICT ISOLATION
       const usedContactNames = new Set();
@@ -6644,7 +6863,6 @@
       }
 
       // If a specific company is forced from investigateAlert (1-click dossier), ALWAYS resolve THAT EXACT company
-      const isSingleCompanyInvestigation = !!(forceAlert || forceCompanyId || forceCompanyName);
       if (isSingleCompanyInvestigation) {
         const exactDossier = resolveExactCompanyDossier(forceCompanyId, forceCompanyName, forceAlert, parsed, usedContactNames, usedContactPhones);
         if (exactDossier) {
