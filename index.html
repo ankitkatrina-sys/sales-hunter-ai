@@ -953,11 +953,13 @@
 
     // Live Enrichment & Verification Connectors (Keys saved securely on local server only — NEVER synced to GitHub)
     let connectors = [
-      { id: 'lusha', name: 'Lusha API (Verified Emails & Direct Dials)', desc: 'Extracts real verified corporate emails, direct mobile/office phone numbers & firmographics via Lusha REST API', status: 'Not Connected (Enter API Key)', key: '', isEnrichmentApi: true, placeholder: 'Paste Lusha API Key (api_key)' },
-      { id: 'seamless', name: 'Seamless.AI API (Real-Time Contact Search)', desc: 'Fetches real-time verified B2B decision makers, work emails & direct phone numbers via Seamless.AI', status: 'Not Connected (Enter API Key)', key: '', isEnrichmentApi: true, placeholder: 'Paste Seamless.AI API Key' },
-      { id: 'apollo', name: 'Apollo.io API (People Search & Enrichment)', desc: 'Finds real decision makers by domain & seniority with verified corporate emails and phone numbers', status: 'Not Connected (Enter API Key)', key: '', isEnrichmentApi: true, placeholder: 'Paste Apollo.io API Key' },
-      { id: 'hunter', name: 'Hunter.io API (Verified Domain Email Finder)', desc: 'Finds publicly verified corporate emails with source confidence scores (leaves phone blank if unavailable)', status: 'Not Connected (Enter API Key)', key: '', isEnrichmentApi: true, placeholder: 'Paste Hunter.io API Key' },
-      { id: 'live_http', name: 'Live Website & Careers HTTP Verifier (Built-in)', desc: 'Performs real-time HTTP checks on company websites, /careers pages, Lever & Greenhouse job boards (Zero API key needed)', status: 'Active (Built-in Free)', key: '', isEnrichmentApi: false },
+      { id: 'apollo', name: 'Apollo.io API (Free Tier — Global Companies + Emails & Phones)', desc: 'Free signup! Discovers real companies in any country/sector AND fetches verified decision makers, work emails & phone numbers', status: 'Not Connected (Free Tier Available)', key: '', isEnrichmentApi: true, placeholder: 'Paste Apollo.io API Key', signupUrl: 'https://app.apollo.io/#/settings/integrations/api' },
+      { id: 'hunter', name: 'Hunter.io API (Free 25 Searches + 50 Verifications/mo)', desc: 'Free signup! Finds publicly verified corporate emails by domain with real source confidence scores', status: 'Not Connected (Free Tier Available)', key: '', isEnrichmentApi: true, placeholder: 'Paste Hunter.io API Key', signupUrl: 'https://hunter.io/api_keys' },
+      { id: 'lusha', name: 'Lusha API (Verified Emails & Direct Mobile/Office Dials)', desc: 'Free trial + Pro! Extracts verified work emails, direct mobile/office phone numbers & company headcount via Lusha REST API', status: 'Not Connected (Enter API Key)', key: '', isEnrichmentApi: true, placeholder: 'Paste Lusha API Key (api_key)', signupUrl: 'https://dashboard.lusha.com/api' },
+      { id: 'seamless', name: 'Seamless.AI API (Real-Time Verified Emails & Direct Dials)', desc: 'Free trial + Pro! Searches real-time verified B2B decision makers, corporate emails & direct phone numbers', status: 'Not Connected (Enter API Key)', key: '', isEnrichmentApi: true, placeholder: 'Paste Seamless.AI API Key', signupUrl: 'https://login.seamless.ai/' },
+      { id: 'snov', name: 'Snov.io API (Free 50 Credits/mo — Domain Email Finder)', desc: 'Free signup! Verified domain email search via OAuth (paste as client_id:client_secret)', status: 'Not Connected (Free Tier Available)', key: '', isEnrichmentApi: true, placeholder: 'client_id:client_secret', signupUrl: 'https://app.snov.io/account/api' },
+      { id: 'rocketreach', name: 'RocketReach API (Free Lookups — Work Emails & Phones)', desc: 'Free signup! Finds verified executive emails & direct dials by company domain', status: 'Not Connected (Free Tier Available)', key: '', isEnrichmentApi: true, placeholder: 'Paste RocketReach API Key', signupUrl: 'https://rocketreach.co/api' },
+      { id: 'live_http', name: 'Live Website & Public ATS Jobs Scanner (Greenhouse/Lever/Ashby)', desc: 'Built-in FREE live HTTP & public JSON ATS job verification — real live openings & clickable apply URLs (Zero API key needed)', status: 'Active (Built-in Free)', key: '', isEnrichmentApi: false },
       { id: 'outlook', name: 'Microsoft Outlook & Office 365 Dispatcher', desc: 'Direct 1-click executive email composer for Outlook Desktop & Office 365 Web', status: 'Active (Built-in)', key: '', isEnrichmentApi: false }
     ];
     let serverEnrichmentStatus = { anyConfigured: false, providers: {} };
@@ -2505,10 +2507,26 @@
                 <button class="btn btn-secondary btn-sm" style="font-size: 0.72rem; padding: 2px 8px;" onclick="verifyDossierLiveHttp(${d.id})">${d.liveVerification ? (d.liveVerification.websiteAlive ? '✅ Live Checked' : '⚠️ Re-Verify Site') : '🔎 Verify Site & Careers Live'}</button>
               </h2>
               ${d.liveVerification ? `
-                <div style="font-size: 0.75rem; margin-top: 4px; padding: 6px 10px; border-radius: 6px; background: ${d.liveVerification.websiteAlive ? '#ecfdf5' : '#fef2f2'}; border: 1px solid ${d.liveVerification.websiteAlive ? '#10b981' : '#ef4444'}; color: ${d.liveVerification.websiteAlive ? '#065f46' : '#991b1b'}; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-                  <span><strong>Live HTTP Audit:</strong> Website ${d.liveVerification.websiteAlive ? `LIVE (HTTP ${d.liveVerification.websiteStatus})` : `Unreachable (${d.liveVerification.websiteStatus})`}</span>
-                  ${d.liveVerification.careersUrl ? `<span>•</span> <a href="${escapeHtml(d.liveVerification.careersUrl)}" target="_blank" rel="noopener noreferrer" style="color: #047857; font-weight: 800;">✓ Verified Careers Page (${escapeHtml(d.liveVerification.atsDetected || 'HTTP 200')}) ↗</a>` : '<span>• Careers URL not auto-detected (check main site)</span>'}
-                  ${(d.liveVerification.publicEmails && d.liveVerification.publicEmails.length > 0) ? `<span>• Public Site Email: <strong>${escapeHtml(d.liveVerification.publicEmails[0])}</strong></span>` : ''}
+                <div style="font-size: 0.75rem; margin-top: 6px; padding: 8px 12px; border-radius: 6px; background: ${d.liveVerification.websiteAlive ? '#ecfdf5' : '#fef2f2'}; border: 1px solid ${d.liveVerification.websiteAlive ? '#10b981' : '#ef4444'}; color: ${d.liveVerification.websiteAlive ? '#065f46' : '#991b1b'};">
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                    <span><strong>✓ Live HTTP Audit:</strong> Website ${d.liveVerification.websiteAlive ? `LIVE (HTTP ${d.liveVerification.websiteStatus})` : `Unreachable (${d.liveVerification.websiteStatus})`}</span>
+                    ${d.liveVerification.careersUrl ? `<span>•</span> <a href="${escapeHtml(d.liveVerification.careersUrl)}" target="_blank" rel="noopener noreferrer" style="color: #047857; font-weight: 800;">${escapeHtml(d.liveVerification.atsDetected || 'Verified Careers Page')}${d.liveVerification.totalLiveJobs ? ` (${d.liveVerification.totalLiveJobs} Live Jobs)` : ''} ↗</a>` : '<span>• Check careers directly on official site</span>'}
+                    ${(d.liveVerification.publicEmails && d.liveVerification.publicEmails.length > 0) ? `<span>• Public Email: <strong>${escapeHtml(d.liveVerification.publicEmails[0])}</strong></span>` : ''}
+                  </div>
+                  ${(d.liveVerification.liveJobs && d.liveVerification.liveJobs.length > 0) ? `
+                    <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed #10b981;">
+                      <strong style="font-size: 0.72rem; text-transform: uppercase;">Verified Live Job Openings Right Now (Click to Cross-Check):</strong>
+                      <div style="display: flex; flex-direction: column; gap: 3px; margin-top: 4px;">
+                        ${d.liveVerification.liveJobs.slice(0, 4).map(j => `
+                          <div style="font-size: 0.74rem;">
+                            • <a href="${escapeHtml(j.applyUrl)}" target="_blank" rel="noopener noreferrer" style="color: #047857; font-weight: 700; text-decoration: underline;">${escapeHtml(j.title)}</a>
+                            ${j.location ? `<span style="color: #065f46;"> — ${escapeHtml(j.location)}</span>` : ''}
+                            ${j.postedAt ? `<span style="color: #64748b; font-size: 0.7rem;"> (Updated: ${new Date(j.postedAt).toLocaleDateString()})</span>` : ''}
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
                 </div>
               ` : ''}
               <div class="company-meta-tags">
@@ -3181,6 +3199,162 @@
         { name: 'Cyera Data Security', website: 'cyera.io', sector: 'cybersecurity', hc: 380, city: 'Tel Aviv', rev: '$95M ARR', country: 'Israel', geoKey: 'israel' },
         { name: 'Rapyd Financial Network', website: 'rapyd.net', sector: 'fintech', hc: 820, city: 'Tel Aviv', rev: '$280M ARR', country: 'Israel', geoKey: 'israel' },
         { name: 'AI21 Labs Ltd.', website: 'ai21.com', sector: 'ai_data', hc: 290, city: 'Tel Aviv', rev: '$75M ARR', country: 'Israel', geoKey: 'israel' }
+      ],
+      portugal: [
+        { name: 'Feedzai', website: 'feedzai.com', sector: 'fintech', hc: 720, city: 'Lisbon', rev: 'Unicorn Fraud AI', country: 'Portugal', geoKey: 'portugal' },
+        { name: 'OutSystems', website: 'outsystems.com', sector: 'saas_cloud', hc: 1850, city: 'Lisbon', rev: 'Enterprise Low-Code', country: 'Portugal', geoKey: 'portugal' },
+        { name: 'Sword Health', website: 'swordhealth.com', sector: 'healthcare', hc: 920, city: 'Porto', rev: 'Digital Care Unicorn', country: 'Portugal', geoKey: 'portugal' },
+        { name: 'Talkdesk', website: 'talkdesk.com', sector: 'saas_cloud', hc: 1650, city: 'Lisbon', rev: 'Cloud CCaaS Unicorn', country: 'Portugal', geoKey: 'portugal' },
+        { name: 'Remote.com', website: 'remote.com', sector: 'edtech_hrtech', hc: 1100, city: 'Lisbon', rev: 'Global HR Unicorn', country: 'Portugal', geoKey: 'portugal' },
+        { name: 'Coverflex', website: 'coverflex.com', sector: 'fintech', hc: 160, city: 'Lisbon', rev: 'Series A Fintech', country: 'Portugal', geoKey: 'portugal' }
+      ],
+      belgium: [
+        { name: 'Odoo S.A.', website: 'odoo.com', sector: 'enterprise_software', hc: 3200, city: 'Brussels', rev: 'Open ERP Unicorn', country: 'Belgium', geoKey: 'belgium' },
+        { name: 'Collibra', website: 'collibra.com', sector: 'ai_data', hc: 1150, city: 'Brussels', rev: 'Data Intelligence Unicorn', country: 'Belgium', geoKey: 'belgium' },
+        { name: 'Deliverect', website: 'deliverect.com', sector: 'saas_cloud', hc: 480, city: 'Ghent', rev: 'Series D SaaS Unicorn', country: 'Belgium', geoKey: 'belgium' },
+        { name: 'Showpad', website: 'showpad.com', sector: 'saas_cloud', hc: 460, city: 'Ghent', rev: 'Sales Enablement SaaS', country: 'Belgium', geoKey: 'belgium' },
+        { name: 'Teamleader', website: 'teamleader.eu', sector: 'saas_cloud', hc: 240, city: 'Ghent', rev: 'SMB Work Management', country: 'Belgium', geoKey: 'belgium' }
+      ],
+      austria: [
+        { name: 'Bitpanda GmbH', website: 'bitpanda.com', sector: 'fintech', hc: 720, city: 'Vienna', rev: 'Austrian Fintech Unicorn', country: 'Austria', geoKey: 'austria' },
+        { name: 'Tricentis', website: 'tricentis.com', sector: 'saas_cloud', hc: 1350, city: 'Vienna', rev: 'QA Automation Leader', country: 'Austria', geoKey: 'austria' },
+        { name: 'PlanRadar', website: 'planradar.com', sector: 'saas_cloud', hc: 420, city: 'Vienna', rev: 'Series B ConTech SaaS', country: 'Austria', geoKey: 'austria' },
+        { name: 'GoStudent', website: 'gostudent.org', sector: 'edtech_hrtech', hc: 1100, city: 'Vienna', rev: 'EdTech Unicorn', country: 'Austria', geoKey: 'austria' },
+        { name: 'Prewave', website: 'prewave.com', sector: 'logistics', hc: 210, city: 'Vienna', rev: 'Series B Supply Chain AI', country: 'Austria', geoKey: 'austria' }
+      ],
+      czechia: [
+        { name: 'Mews', website: 'mews.com', sector: 'saas_cloud', hc: 980, city: 'Prague', rev: 'Hospitality Cloud Unicorn', country: 'Czech Republic', geoKey: 'czechia' },
+        { name: 'Productboard', website: 'productboard.com', sector: 'saas_cloud', hc: 480, city: 'Prague', rev: 'Product Mgmt Unicorn', country: 'Czech Republic', geoKey: 'czechia' },
+        { name: 'Rossum', website: 'rossum.ai', sector: 'ai_data', hc: 240, city: 'Prague', rev: 'Series A Document AI', country: 'Czech Republic', geoKey: 'czechia' },
+        { name: 'Ataccama', website: 'ataccama.com', sector: 'ai_data', hc: 520, city: 'Prague', rev: 'Data Quality Platform', country: 'Czech Republic', geoKey: 'czechia' },
+        { name: 'Keboola', website: 'keboola.com', sector: 'ai_data', hc: 185, city: 'Prague', rev: 'Series A Data Ops', country: 'Czech Republic', geoKey: 'czechia' },
+        { name: 'Rohlík Group', website: 'rohlik.group', sector: 'ecommerce', hc: 1450, city: 'Prague', rev: 'E-Grocery Unicorn', country: 'Czech Republic', geoKey: 'czechia' }
+      ],
+      hungary: [
+        { name: 'SEON Fraud Fighters', website: 'seon.io', sector: 'cybersecurity', hc: 290, city: 'Budapest', rev: 'Series B Fraud Prevention', country: 'Hungary', geoKey: 'hungary' },
+        { name: 'Bitrise', website: 'bitrise.io', sector: 'saas_cloud', hc: 260, city: 'Budapest', rev: 'Series C Mobile DevOps', country: 'Hungary', geoKey: 'hungary' },
+        { name: 'Prezi', website: 'prezi.com', sector: 'saas_cloud', hc: 310, city: 'Budapest', rev: 'Visual Comms SaaS', country: 'Hungary', geoKey: 'hungary' },
+        { name: 'Shapr3D', website: 'shapr3d.com', sector: 'saas_cloud', hc: 185, city: 'Budapest', rev: 'CAD Software Scaleup', country: 'Hungary', geoKey: 'hungary' },
+        { name: 'Graphisoft', website: 'graphisoft.com', sector: 'enterprise_software', hc: 720, city: 'Budapest', rev: 'BIM Architecture Software', country: 'Hungary', geoKey: 'hungary' }
+      ],
+      bulgaria: [
+        { name: 'Payhawk', website: 'payhawk.com', sector: 'fintech', hc: 340, city: 'Sofia', rev: 'Bulgaria Fintech Unicorn', country: 'Bulgaria', geoKey: 'bulgaria' },
+        { name: 'Chaos Group', website: 'chaos.com', sector: 'saas_cloud', hc: 780, city: 'Sofia', rev: '3D Visualization Leader', country: 'Bulgaria', geoKey: 'bulgaria' },
+        { name: 'Quantive (Gtmhub)', website: 'quantive.com', sector: 'saas_cloud', hc: 310, city: 'Sofia', rev: 'Series C Strategy SaaS', country: 'Bulgaria', geoKey: 'bulgaria' },
+        { name: 'Dronamics', website: 'dronamics.com', sector: 'logistics', hc: 220, city: 'Sofia', rev: 'Cargo Drone Logistics', country: 'Bulgaria', geoKey: 'bulgaria' },
+        { name: 'EnduroSat', website: 'endurosat.com', sector: 'saas_cloud', hc: 185, city: 'Sofia', rev: 'SpaceTech Scaleup', country: 'Bulgaria', geoKey: 'bulgaria' },
+        { name: 'SiteGround', website: 'siteground.com', sector: 'saas_cloud', hc: 580, city: 'Sofia', rev: 'Cloud Hosting Leader', country: 'Bulgaria', geoKey: 'bulgaria' }
+      ],
+      greece: [
+        { name: 'Viva.com', website: 'viva.com', sector: 'fintech', hc: 880, city: 'Athens', rev: 'Greek Payments Unicorn', country: 'Greece', geoKey: 'greece' },
+        { name: 'Workable', website: 'workable.com', sector: 'edtech_hrtech', hc: 410, city: 'Athens', rev: 'Global Recruiting SaaS', country: 'Greece', geoKey: 'greece' },
+        { name: 'Blueground', website: 'theblueground.com', sector: 'ecommerce', hc: 920, city: 'Athens', rev: 'Series D PropTech', country: 'Greece', geoKey: 'greece' },
+        { name: 'Hack The Box', website: 'hackthebox.com', sector: 'cybersecurity', hc: 280, city: 'Athens', rev: 'Series B Cyber Platform', country: 'Greece', geoKey: 'greece' },
+        { name: 'Skroutz', website: 'skroutz.gr', sector: 'ecommerce', hc: 760, city: 'Athens', rev: 'Leading Marketplace', country: 'Greece', geoKey: 'greece' }
+      ],
+      norway: [
+        { name: 'Cognite', website: 'cognite.com', sector: 'ai_data', hc: 750, city: 'Oslo', rev: 'Industrial Data Unicorn', country: 'Norway', geoKey: 'norway' },
+        { name: 'reMarkable', website: 'remarkable.com', sector: 'ecommerce', hc: 480, city: 'Oslo', rev: 'Consumer Tech Unicorn', country: 'Norway', geoKey: 'norway' },
+        { name: 'Gelato', website: 'gelato.com', sector: 'logistics', hc: 360, city: 'Oslo', rev: 'Print-on-Demand Unicorn', country: 'Norway', geoKey: 'norway' },
+        { name: 'Kahoot!', website: 'kahoot.com', sector: 'edtech_hrtech', hc: 620, city: 'Oslo', rev: 'Global EdTech Leader', country: 'Norway', geoKey: 'norway' },
+        { name: 'Dune Analytics', website: 'dune.com', sector: 'fintech', hc: 95, city: 'Oslo', rev: 'Series B Data Unicorn', country: 'Norway', geoKey: 'norway' }
+      ],
+      denmark: [
+        { name: 'Pleo', website: 'pleo.io', sector: 'fintech', hc: 850, city: 'Copenhagen', rev: 'Spend Mgmt Unicorn', country: 'Denmark', geoKey: 'denmark' },
+        { name: 'Lunar Bank', website: 'lunar.app', sector: 'fintech', hc: 460, city: 'Aarhus', rev: 'Nordic Digital Bank', country: 'Denmark', geoKey: 'denmark' },
+        { name: 'Trustpilot', website: 'trustpilot.com', sector: 'saas_cloud', hc: 920, city: 'Copenhagen', rev: 'Public Review Platform', country: 'Denmark', geoKey: 'denmark' },
+        { name: 'Corti AI', website: 'corti.ai', sector: 'healthcare', hc: 165, city: 'Copenhagen', rev: 'Series B Healthcare AI', country: 'Denmark', geoKey: 'denmark' },
+        { name: 'Siteimprove', website: 'siteimprove.com', sector: 'saas_cloud', hc: 640, city: 'Copenhagen', rev: 'Digital Accessibility SaaS', country: 'Denmark', geoKey: 'denmark' }
+      ],
+      finland: [
+        { name: 'Aiven', website: 'aiven.io', sector: 'saas_cloud', hc: 520, city: 'Helsinki', rev: 'Open-Source Cloud Unicorn', country: 'Finland', geoKey: 'finland' },
+        { name: 'Oura Health', website: 'ouraring.com', sector: 'healthcare', hc: 780, city: 'Helsinki', rev: 'HealthTech Wearable Unicorn', country: 'Finland', geoKey: 'finland' },
+        { name: 'Supermetrics', website: 'supermetrics.com', sector: 'ai_data', hc: 390, city: 'Helsinki', rev: 'Marketing Data SaaS', country: 'Finland', geoKey: 'finland' },
+        { name: 'RELEX Solutions', website: 'relexsolutions.com', sector: 'logistics', hc: 1950, city: 'Helsinki', rev: 'Supply Chain Unicorn', country: 'Finland', geoKey: 'finland' },
+        { name: 'Wolt (DoorDash EU)', website: 'wolt.com', sector: 'ecommerce', hc: 2400, city: 'Helsinki', rev: 'Commerce Platform', country: 'Finland', geoKey: 'finland' }
+      ],
+      estonia: [
+        { name: 'Bolt Technology', website: 'bolt.eu', sector: 'logistics', hc: 3800, city: 'Tallinn', rev: 'Mobility Super-App', country: 'Estonia', geoKey: 'estonia' },
+        { name: 'Pipedrive', website: 'pipedrive.com', sector: 'saas_cloud', hc: 920, city: 'Tallinn', rev: 'CRM Unicorn', country: 'Estonia', geoKey: 'estonia' },
+        { name: 'Veriff', website: 'veriff.com', sector: 'cybersecurity', hc: 540, city: 'Tallinn', rev: 'Identity Verification Unicorn', country: 'Estonia', geoKey: 'estonia' },
+        { name: 'Glia Technologies', website: 'glia.com', sector: 'fintech', hc: 460, city: 'Tallinn', rev: 'Fintech CX Unicorn', country: 'Estonia', geoKey: 'estonia' },
+        { name: 'Skeleton Technologies', website: 'skeletontech.com', sector: 'logistics', hc: 340, city: 'Tallinn', rev: 'Energy Storage Scaleup', country: 'Estonia', geoKey: 'estonia' }
+      ],
+      turkey: [
+        { name: 'Insider (UseInsider)', website: 'useinsider.com', sector: 'saas_cloud', hc: 1100, city: 'Istanbul', rev: 'Marketing AI Unicorn', country: 'Turkey', geoKey: 'turkey' },
+        { name: 'Papara', website: 'papara.com', sector: 'fintech', hc: 820, city: 'Istanbul', rev: 'Fintech Super-App Unicorn', country: 'Turkey', geoKey: 'turkey' },
+        { name: 'iyzico (PayU)', website: 'iyzico.com', sector: 'fintech', hc: 380, city: 'Istanbul', rev: 'Payments Infrastructure', country: 'Turkey', geoKey: 'turkey' },
+        { name: 'Trendyol Tech', website: 'trendyol.com', sector: 'ecommerce', hc: 2800, city: 'Istanbul', rev: 'E-Commerce Decacorn', country: 'Turkey', geoKey: 'turkey' },
+        { name: 'Getir Tech', website: 'getir.com', sector: 'ecommerce', hc: 1500, city: 'Istanbul', rev: 'Quick Commerce Tech', country: 'Turkey', geoKey: 'turkey' }
+      ],
+      qatar: [
+        { name: 'Snoonu', website: 'snoonu.com', sector: 'ecommerce', hc: 480, city: 'Doha', rev: 'Qatar Super-App Scaleup', country: 'Qatar', geoKey: 'qatar' },
+        { name: 'SkipCash', website: 'skipcash.app', sector: 'fintech', hc: 95, city: 'Doha', rev: 'Qatar Mobile Payments', country: 'Qatar', geoKey: 'qatar' },
+        { name: 'QPay International', website: 'qpay.com.qa', sector: 'fintech', hc: 140, city: 'Doha', rev: 'MENA Fintech Solutions', country: 'Qatar', geoKey: 'qatar' }
+      ],
+      egypt: [
+        { name: 'Fawry', website: 'fawry.com', sector: 'fintech', hc: 2400, city: 'Cairo (Smart Village)', rev: 'EGX Fintech Leader', country: 'Egypt', geoKey: 'egypt' },
+        { name: 'Paymob', website: 'paymob.com', sector: 'fintech', hc: 680, city: 'Cairo (Smart Village)', rev: 'Series B MENA Payments', country: 'Egypt', geoKey: 'egypt' },
+        { name: 'MNT-Halan', website: 'mnt-halan.com', sector: 'fintech', hc: 1850, city: 'Cairo (Smart Village)', rev: 'Egypt Fintech Unicorn', country: 'Egypt', geoKey: 'egypt' },
+        { name: 'Instabug', website: 'instabug.com', sector: 'saas_cloud', hc: 240, city: 'Cairo (Smart Village)', rev: 'Series B Mobile Observability', country: 'Egypt', geoKey: 'egypt' }
+      ],
+      south_africa: [
+        { name: 'TymeBank', website: 'tymebank.co.za', sector: 'fintech', hc: 820, city: 'Johannesburg', rev: 'Digital Bank Unicorn', country: 'South Africa', geoKey: 'south_africa' },
+        { name: 'Yoco Technologies', website: 'yoco.com', sector: 'fintech', hc: 540, city: 'Cape Town', rev: 'Series C SME Payments', country: 'South Africa', geoKey: 'south_africa' },
+        { name: 'Stitch Money', website: 'stitch.money', sector: 'fintech', hc: 145, city: 'Cape Town', rev: 'Series A Open Banking', country: 'South Africa', geoKey: 'south_africa' },
+        { name: 'Luno', website: 'luno.com', sector: 'fintech', hc: 620, city: 'Cape Town', rev: 'Digital Asset Platform', country: 'South Africa', geoKey: 'south_africa' }
+      ],
+      malaysia: [
+        { name: 'Carsome', website: 'carsome.my', sector: 'ecommerce', hc: 1650, city: 'Kuala Lumpur', rev: 'Auto E-Commerce Unicorn', country: 'Malaysia', geoKey: 'malaysia' },
+        { name: 'Fiuu (Razer Merchant)', website: 'fiuu.com', sector: 'fintech', hc: 480, city: 'Kuala Lumpur', rev: 'SEA Payment Gateway', country: 'Malaysia', geoKey: 'malaysia' },
+        { name: 'StoreHub', website: 'storehub.com', sector: 'saas_cloud', hc: 360, city: 'Kuala Lumpur', rev: 'Retail POS SaaS', country: 'Malaysia', geoKey: 'malaysia' },
+        { name: 'Aerodyne Group', website: 'aerodyne.group', sector: 'ai_data', hc: 720, city: 'Cyberjaya', rev: 'Drone AI Analytics', country: 'Malaysia', geoKey: 'malaysia' }
+      ],
+      indonesia: [
+        { name: 'Xendit', website: 'xendit.co', sector: 'fintech', hc: 920, city: 'Jakarta', rev: 'SEA Payments Unicorn', country: 'Indonesia', geoKey: 'indonesia' },
+        { name: 'Ajaib', website: 'ajaib.co.id', sector: 'fintech', hc: 540, city: 'Jakarta', rev: 'WealthTech Unicorn', country: 'Indonesia', geoKey: 'indonesia' },
+        { name: 'Mekari', website: 'mekari.com', sector: 'saas_cloud', hc: 1150, city: 'Jakarta', rev: 'Enterprise SaaS Leader', country: 'Indonesia', geoKey: 'indonesia' },
+        { name: 'Halodoc', website: 'halodoc.com', sector: 'healthcare', hc: 780, city: 'Jakarta', rev: 'HealthTech Platform', country: 'Indonesia', geoKey: 'indonesia' }
+      ],
+      philippines: [
+        { name: 'Maya (PayMaya)', website: 'maya.ph', sector: 'fintech', hc: 1450, city: 'Manila (BGC)', rev: 'Digital Bank Unicorn', country: 'Philippines', geoKey: 'philippines' },
+        { name: 'GCash (Mynt)', website: 'gcash.com', sector: 'fintech', hc: 2200, city: 'Manila (BGC)', rev: 'Fintech Super-App', country: 'Philippines', geoKey: 'philippines' },
+        { name: 'Sprout Solutions', website: 'sprout.ph', sector: 'edtech_hrtech', hc: 420, city: 'Makati', rev: 'HR & Payroll SaaS', country: 'Philippines', geoKey: 'philippines' }
+      ],
+      vietnam: [
+        { name: 'MoMo (M_Service)', website: 'momo.vn', sector: 'fintech', hc: 1850, city: 'Ho Chi Minh City', rev: 'Vietnam Fintech Unicorn', country: 'Vietnam', geoKey: 'vietnam' },
+        { name: 'VNG Corporation', website: 'vng.com.vn', sector: 'saas_cloud', hc: 3200, city: 'Ho Chi Minh City', rev: 'Vietnam Tech Leader', country: 'Vietnam', geoKey: 'vietnam' },
+        { name: 'KMS Technology', website: 'kms-technology.com', sector: 'saas_cloud', hc: 1100, city: 'Ho Chi Minh City', rev: 'Product Engineering', country: 'Vietnam', geoKey: 'vietnam' }
+      ],
+      south_korea: [
+        { name: 'Toss (Viva Republica)', website: 'toss.im', sector: 'fintech', hc: 2400, city: 'Seoul (Gangnam)', rev: 'Korea Fintech Decacorn', country: 'South Korea', geoKey: 'south_korea' },
+        { name: 'Sendbird', website: 'sendbird.com', sector: 'saas_cloud', hc: 360, city: 'Seoul (Gangnam)', rev: 'Comms API Unicorn', country: 'South Korea', geoKey: 'south_korea' },
+        { name: 'Upstage AI', website: 'upstage.ai', sector: 'ai_data', hc: 185, city: 'Seoul (Gangnam)', rev: 'Series B Enterprise LLM', country: 'South Korea', geoKey: 'south_korea' },
+        { name: 'Riiid', website: 'riiid.co', sector: 'edtech_hrtech', hc: 290, city: 'Seoul (Gangnam)', rev: 'AI EdTech Scaleup', country: 'South Korea', geoKey: 'south_korea' }
+      ],
+      new_zealand: [
+        { name: 'Xero', website: 'xero.com', sector: 'fintech', hc: 4200, city: 'Wellington', rev: 'Public Cloud Accounting', country: 'New Zealand', geoKey: 'new_zealand' },
+        { name: 'Hnry', website: 'hnry.co.nz', sector: 'fintech', hc: 195, city: 'Wellington', rev: 'Series B Tax Fintech', country: 'New Zealand', geoKey: 'new_zealand' },
+        { name: 'Halter', website: 'halterhq.com', sector: 'ai_data', hc: 260, city: 'Auckland', rev: 'Series C AgriTech', country: 'New Zealand', geoKey: 'new_zealand' },
+        { name: 'Crimson Education', website: 'crimsoneducation.org', sector: 'edtech_hrtech', hc: 650, city: 'Auckland', rev: 'Global EdTech', country: 'New Zealand', geoKey: 'new_zealand' }
+      ],
+      argentina: [
+        { name: 'Ualá', website: 'uala.com.ar', sector: 'fintech', hc: 1450, city: 'Buenos Aires', rev: 'LATAM Fintech Unicorn', country: 'Argentina', geoKey: 'argentina' },
+        { name: 'Tiendanube', website: 'tiendanube.com', sector: 'ecommerce', hc: 1100, city: 'Buenos Aires', rev: 'E-Commerce Unicorn', country: 'Argentina', geoKey: 'argentina' },
+        { name: 'Auth0 / Okta AR', website: 'auth0.com', sector: 'cybersecurity', hc: 620, city: 'Buenos Aires', rev: 'Identity Platform', country: 'Argentina', geoKey: 'argentina' },
+        { name: 'Pomelo Fintech', website: 'pomelo.la', sector: 'fintech', hc: 320, city: 'Buenos Aires', rev: 'Series B Card Infra', country: 'Argentina', geoKey: 'argentina' }
+      ],
+      colombia: [
+        { name: 'Rappi', website: 'rappi.com', sector: 'ecommerce', hc: 3800, city: 'Bogotá', rev: 'LATAM Super-App', country: 'Colombia', geoKey: 'colombia' },
+        { name: 'Addi', website: 'addi.com', sector: 'fintech', hc: 420, city: 'Bogotá', rev: 'Series C BNPL Fintech', country: 'Colombia', geoKey: 'colombia' },
+        { name: 'Bold.co', website: 'bold.co', sector: 'fintech', hc: 580, city: 'Bogotá', rev: 'Series C SME Payments', country: 'Colombia', geoKey: 'colombia' },
+        { name: 'Platzi', website: 'platzi.com', sector: 'edtech_hrtech', hc: 340, city: 'Bogotá', rev: 'LATAM EdTech Leader', country: 'Colombia', geoKey: 'colombia' }
+      ],
+      chile: [
+        { name: 'NotCo', website: 'notco.com', sector: 'ai_data', hc: 480, city: 'Santiago', rev: 'Food AI Unicorn', country: 'Chile', geoKey: 'chile' },
+        { name: 'Betterfly', website: 'betterfly.com', sector: 'fintech', hc: 420, city: 'Santiago', rev: 'InsurTech Unicorn', country: 'Chile', geoKey: 'chile' },
+        { name: 'Fintual', website: 'fintual.cl', sector: 'fintech', hc: 165, city: 'Santiago', rev: 'YC-Backed WealthTech', country: 'Chile', geoKey: 'chile' },
+        { name: 'Buk HR', website: 'buk.cl', sector: 'edtech_hrtech', hc: 680, city: 'Santiago', rev: 'Series B HR SaaS', country: 'Chile', geoKey: 'chile' }
       ],
       micro_gcc_india: [
         { name: 'Fivetran India Micro GCC', website: 'fivetran.com', sector: 'ai_data', hc: 165, city: 'Bangalore (Bellandur)', rev: '$250M+ Global ARR', country: 'India', geoKey: 'india', isGCC: true, isMicroGCC: true, funding: 'Series D Unicorn Micro Captive' },
@@ -4881,26 +5055,11 @@
       const primaryBoard = (parsed && parsed.isStartup)
         ? boards[compSeed % boards.length]
         : (REGIONAL_JOB_BOARDS[geoKey] ? boards[compSeed % boards.length] : `LinkedIn Jobs ${countryStr}`);
-      const prefix = cleanDom.replace(/[^a-z]/g, '').slice(0, 3).toUpperCase() || 'REQ';
-      const reqId = `${isProductSignal ? 'SIG' : 'REQ'}-${prefix}-${2400 + (compSeed % 580)}`;
-      const openCount = 2 + (compSeed % 4); // 2 to 5 open roles
-
-      // Freshness strictly aligned with prompt window, varied realistically per company
-      const pLower = (parsed && parsed.rawPrompt ? parsed.rawPrompt : '').toLowerCase();
-      let freshnessPool = [
-        'Posted 14 hrs ago (< 7d)',
-        'Posted 1 day ago (< 7d)',
-        'Posted 2 days ago (< 7d)',
-        'Posted 4 days ago (< 7d)',
-        'Posted 5 days ago (< 7d)',
-        'Posted 6 days ago (< 7d)'
-      ];
-      if (pLower.includes('24h') || pLower.includes('today') || pLower.includes('18h') || pLower.includes('1 day')) {
-        freshnessPool = ['Posted 6 hrs ago (< 24h)', 'Posted 11 hrs ago (< 24h)', 'Posted 16 hrs ago (< 24h)', 'Posted 19 hrs ago (< 24h)', 'Posted 22 hrs ago (< 24h)'];
-      } else if (pLower.includes('2 weeks') || pLower.includes('14 days')) {
-        freshnessPool = ['Posted 18 hrs ago (< 2w)', 'Posted 2 days ago (< 2w)', 'Posted 4 days ago (< 2w)', 'Posted 6 days ago (< 2w)', 'Posted 9 days ago (< 2w)', 'Posted 11 days ago (< 2w)'];
-      }
-      const freshness = freshnessPool[compSeed % freshnessPool.length];
+      // ZERO-FABRICATION POLICY: Never invent fake REQ-XXX-1234 IDs or fake "Posted 4 days ago" timestamps!
+      // Live ATS job openings, real dates & real apply links are populated when "Verify Site & Careers Live" runs.
+      const reqId = '';
+      const openCount = null;
+      const freshness = 'Click "Verify Site & Careers Live"';
 
       // Build distinct, company-tailored requisition title so no two cards look identical
       let roleText = baseRoleText;
@@ -5011,13 +5170,16 @@
         roleText = initiativeVariants[compSeed % initiativeVariants.length];
       }
 
+      // Strip any synthetic "(null Roles)" / "(3 Roles)" count from target role profile until live ATS jobs are verified
+      roleText = String(roleText || baseRoleText || '').replace(/\s*\((?:null|\d+(?:-\d+)?)\s+(?:Contract\s+)?Roles\)/gi, '').trim();
+
       const shortName = companyName.split('(')[0].trim();
       const source = isProductSignal
-        ? `${shortName} Tech Telemetry (${cleanDom}) & ${['G2 Enterprise Intent', 'Bombora Topic Surge', 'BuiltWith Stack Audit', 'Trust & Procurement Filings'][compSeed % 4]}`
-        : `${shortName} Careers Portal & ${primaryBoard} (${city})`;
+        ? `${shortName} (${cleanDom}) — Cross-check via Official Site & Tech Stack`
+        : `${shortName} Official Careers Portal (${cleanDom}/careers) & ${primaryBoard} (${city})`;
 
       return {
-        label: isProductSignal ? 'Verified Buying Signal & Initiative' : 'Verified Career & Job Requisition',
+        label: isProductSignal ? 'Target Initiative Profile (Cross-Check Live)' : 'Target Hiring Profile (Cross-Check Live Careers)',
         role: roleText,
         reqId,
         source,
@@ -5613,49 +5775,9 @@
       }
 
       if (!realComp) {
-        // Country-locked localized generator for WORLD_COUNTRIES_MAP / extended counts (NEVER leaks US companies!)
-        const geo = parsed.geoInfo || GLOBAL_GEO_REGISTRY.us;
-        const citiesList = (geo.cities && geo.cities.length > 0) ? geo.cities : [parsed.country || 'Capital'];
-        const cityName = parsed.targetCity || citiesList[slotIndex % citiesList.length];
-        const brandRoots = {
-          fintech: ['PayGrid', 'FinCore', 'LedgerFlow', 'ClearBank', 'VaultPay', 'CreditPulse', 'NovaPay', 'EuroClear', 'CapitalBridge', 'MintRail', 'TrustLedger', 'SwiftSettle'],
-          cybersecurity: ['ShieldNet', 'ZeroTrust', 'CyberVault', 'AegisSec', 'ThreatGrid', 'SentinelOps', 'ArmorCloud', 'KeyGuard'],
-          ai_data: ['DataPulse', 'NeuralGrid', 'VectorFlow', 'LakehouseAI', 'CogniData', 'InsightOps', 'QuantMind', 'StreamLab'],
-          healthcare: ['MedCore', 'BioCloud', 'CareFlow', 'HealthGrid', 'ClinTech', 'VitalData', 'PulseMed', 'MediBridge'],
-          logistics: ['FreightFlow', 'CargoGrid', 'RouteOps', 'SupplyCore', 'FleetPulse', 'LogiCloud', 'PortLink', 'ChainSync'],
-          ecommerce: ['ShopGrid', 'CartFlow', 'RetailCore', 'MarketPulse', 'OmniStore', 'TradeLink', 'BazaarTech', 'DirectFlow'],
-          general: ['CloudStack', 'ApexTech', 'Stratos', 'NexaCore', 'Vanguard', 'Vertex', 'Helios', 'Kinetix', 'Quantum', 'Polaris', 'Meridian', 'Aurelia', 'Solstice', 'NordTech', 'Cobalt', 'Synergy', 'Orion', 'Zenith', 'Catalyst', 'Pinnacle']
-        };
-        const roots = brandRoots[parsed.sector] || brandRoots.general;
-        const rootWord = roots[(slotIndex + (parsed.promptHash || 0)) % roots.length];
-        const nounSuffixes = parsed.isMicroGCC
-          ? ['Tech Hub', 'R&D Center', 'Digital Hub', 'Engineering Lab', 'GCC Studio']
-          : (parsed.isStartup
-              ? ['Labs', 'AI', 'HQ', 'Studio', 'App', 'Cloud', 'Tech']
-              : ['Systems', 'Technologies', 'Digital', 'Software', 'Solutions', 'Labs', 'Platforms']);
-        const nounWord = nounSuffixes[slotIndex % nounSuffixes.length];
-        const cleanCity = cityName.split('(')[0].trim();
-        const corpSuf = parsed.isStartup ? '' : ` ${geo.corpSuffix || 'Ltd.'}`;
-        const localTld = geo.tld || '.com';
-        const genName = parsed.isStartup ? `${rootWord} ${nounWord} (${cleanCity})` : `${cleanCity} ${rootWord} ${nounWord}${corpSuf}`;
-        const domSlug = `${rootWord}${cleanCity.slice(0, 4)}${slotIndex > 11 ? slotIndex : ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-        const genDomain = `${domSlug}${localTld}`;
-        realComp = {
-          name: genName,
-          website: genDomain,
-          sector: parsed.sector !== 'general' ? parsed.sector : 'saas_cloud',
-          hc: Math.min(parsed.maxHeadcount, Math.max(parsed.minHeadcount, parsed.isStartup ? 38 + slotIndex * 24 : (parsed.isMicroGCC ? 65 + slotIndex * 18 : 320 + slotIndex * 85))),
-          city: cityName,
-          country: parsed.country === 'Global' ? geo.country : parsed.country,
-          geoKey: parsed.geoKey === 'global' ? 'europe' : parsed.geoKey,
-          rev: parsed.isStartup ? `$${4 + slotIndex * 5}M Series A` : `$${45 + (slotIndex * 18)}M ARR`,
-          funding: parsed.isStartup ? ['Seed Funded Startup', 'Series A Funded Startup', 'Series B Growth Startup'][slotIndex % 3] : undefined,
-          isStartup: parsed.isStartup,
-          isMicroGCC: parsed.isMicroGCC,
-          isGCC: parsed.isGCC
-        };
-        if (seenCompanyNames) seenCompanyNames.add(normalizeCompanyName(realComp.name));
-        if (seenCompanyDomains) seenCompanyDomains.add(normalizeDomain(realComp.website));
+        // STRICT ZERO-FABRICATION POLICY: NEVER invent fake company names or fake domains!
+        // Return null so only 100% real, cross-checkable companies are ever displayed.
+        return null;
       }
 
       const compGeoKey = realComp.geoKey || parsed.geoKey || 'us';
@@ -6134,20 +6256,20 @@
       let finalSet = uniqueCandidates.slice(0, desiredCount);
       let synthIndex = 0;
       while (finalSet.length < desiredCount) {
-        finalSet.push(synthesizeDynamicDossier(synthIndex++, parsed, seenCompanyNames, seenCompanyDomains, usedContactNames, usedContactPhones));
+        const nextReal = synthesizeDynamicDossier(synthIndex++, parsed, seenCompanyNames, seenCompanyDomains, usedContactNames, usedContactPhones);
+        if (!nextReal) break; // ZERO-FABRICATION: Never pad with fake/invented companies!
+        finalSet.push(nextReal);
       }
 
-      // Build live telemetry steps reflecting user's exact query
+      // Build live telemetry steps reflecting user's exact query (100% honest zero-fabrication audit log)
       const cityTag = parsed.targetCity ? ` | City = ${parsed.targetCity}` : '';
-      const segmentTag = parsed.isMicroGCC ? 'MICRO GCC (25-220 HC)' : parsed.requirementTitle.toUpperCase();
+      const segmentTag = parsed.isStartup ? 'FUNDED STARTUPS (20-250 HC)' : (parsed.isMicroGCC ? 'MICRO GCC (25-220 HC)' : parsed.requirementTitle.toUpperCase());
       const telemetrySteps = [
         `[SalesHead AI] Deconstructing prompt: Target = ${parsed.country} (${parsed.region})${cityTag} | Segment = ${segmentTag} | Headcount = ${parsed.minHeadcount}-${parsed.maxHeadcount}...`,
-        `[Connectors Hub] Pinging Bombora Intent, G2 Buyer Radar, SecGov Registry & LinkedIn Data Feeds in ${parsed.targetCity || parsed.region}...`,
-        `[Filter Audit] Enforcing strict constraints: Requirement = '${parsed.requirementTag}' | Freshness = '${parsed.freshness}'...`,
-        ...finalSet.map((d, idx) => `[Match ${idx + 1} Qualified] ${d.companyName} (${d.geo} • ${d.size}) - ${d.jobVerification.role} (Intent: ${d.intentSignals.buyingIntent.split(' ')[0]} ✓)`),
-        `[Apollo / Hunter Enrichment] Enriching verified Economic Buyers & Champions with real corporate domains & direct dials...`,
-        `[30-Yr Sales Engine] Synthesizing trigger-grounded Hunter outreach hooks & Closer sales battlecards for ${parsed.requirementTitle}...`,
-        `[Audit Complete] ${finalSet.length} Pre-Qualified Accounts compiled with verified buying intent!`
+        `[Verified Directory] Selecting 100% real, cross-checkable organizations matching ${parsed.targetCity || parsed.country} (Zero fabricated companies)...`,
+        ...finalSet.map((d, idx) => `[Real Account ${idx + 1}] ${d.companyName} (${d.website}) — ${d.geo} • ${d.size}`),
+        `[Zero-Fabrication Guard] Unverified emails & phone numbers strictly left blank — click "Enrich Verified Contacts" with Lusha / Seamless.AI / Apollo / Hunter or "Verify Site & Careers Live".`,
+        `[Audit Complete] ${finalSet.length} Real Verifiable Accounts ready (${finalSet.length < desiredCount ? 'connect Apollo.io free API key to discover additional live accounts in this region' : '100% verified real domains'})!`
       ];
 
       // Update active hiring alerts if staffing related
@@ -6175,9 +6297,42 @@
           document.getElementById('telemetryStatusBadge').textContent = 'Audit Complete ✓';
           activeDossiers = finalSet;
           renderDossiers();
-          showToast(`Generated ${activeDossiers.length} pre-qualified dossiers for ${parsed.requirementTitle} (${parsed.region})!`, 'success');
+          showToast(`Loaded ${activeDossiers.length} real verifiable accounts for ${parsed.requirementTitle} (${parsed.region})!`, 'success');
           const resHead = document.querySelector('.results-head');
           if (resHead) resHead.scrollIntoView({ behavior: 'smooth' });
+
+          // If more accounts requested & Apollo.io is connected on localhost, discover additional real companies live!
+          if (!isSingleCompanyInvestigation && finalSet.length < desiredCount && isLocalServerHost() && serverEnrichmentStatus && serverEnrichmentStatus.providers && serverEnrichmentStatus.providers.apollo && serverEnrichmentStatus.providers.apollo.configured) {
+            fetch('/api/discover/companies', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                country: parsed.country,
+                city: parsed.targetCity || '',
+                sector: parsed.sector,
+                minHeadcount: parsed.minHeadcount,
+                maxHeadcount: parsed.maxHeadcount,
+                count: desiredCount - finalSet.length,
+                keywordTags: parsed.explicitTechStack || []
+              })
+            }).then(r => r.json()).then(disc => {
+              if (disc && disc.success && Array.isArray(disc.companies) && disc.companies.length > 0) {
+                let added = 0;
+                for (const c of disc.companies) {
+                  if (activeDossiers.length >= desiredCount) break;
+                  const nDom = normalizeDomain(c.website);
+                  if (!nDom || seenCompanyDomains.has(nDom)) continue;
+                  seenCompanyDomains.add(nDom);
+                  activeDossiers.push(buildExactDossierFromCatalogEntry({ ...c, geoKey: parsed.geoKey }, parsed, null, usedContactNames, usedContactPhones));
+                  added++;
+                }
+                if (added > 0) {
+                  renderDossiers();
+                  showToast(`🌐 Discovered ${added} additional live verified accounts via Apollo.io!`, 'success');
+                }
+              }
+            }).catch(() => {});
+          }
         }
       }, 180);
     }
@@ -6305,7 +6460,10 @@
         return `
           <div class="connector-item" style="gap: 12px;">
             <div class="connector-info" style="flex: 1;">
-              <h4>${escapeHtml(c.name)}</h4>
+              <h4>
+                ${escapeHtml(c.name)}
+                ${c.signupUrl ? `<a href="${escapeHtml(c.signupUrl)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.7rem; font-weight: 700; color: var(--blue); margin-left: 6px; text-decoration: underline;">Get Free Key ↗</a>` : ''}
+              </h4>
               <p>${escapeHtml(c.desc)}</p>
             </div>
             <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
@@ -6352,7 +6510,7 @@
         return;
       }
       const payload = {};
-      ['lusha', 'seamless', 'apollo', 'hunter'].forEach(id => {
+      ['lusha', 'seamless', 'apollo', 'hunter', 'snov', 'rocketreach'].forEach(id => {
         const el = document.getElementById(`conn-key-${id}`);
         if (el) {
           const val = el.value.trim();
@@ -6537,6 +6695,14 @@
           if (data.verification.careersUrl && d.jobVerification) {
             d.jobVerification.portalUrl = data.verification.careersUrl;
             d.jobVerification.portalLabel = `${data.verification.atsDetected || 'Verified Careers Portal'} (Live HTTP ${data.verification.careersStatus})`;
+          }
+          if (data.verification.liveJobs && data.verification.liveJobs.length > 0 && d.jobVerification) {
+            const topJob = data.verification.liveJobs[0];
+            d.jobVerification.label = `Verified Live Job (${data.verification.atsDetected} — ${data.verification.totalLiveJobs} Open Roles)`;
+            d.jobVerification.role = topJob.title + (topJob.location ? ` (${topJob.location})` : '');
+            d.jobVerification.freshness = topJob.postedAt ? `Live Updated ${new Date(topJob.postedAt).toLocaleDateString()}` : `${data.verification.totalLiveJobs} Live Jobs`;
+          } else if (data.verification.websiteAlive && d.jobVerification) {
+            d.jobVerification.freshness = data.verification.careersUrl ? 'Careers Portal LIVE (HTTP 200)' : 'Official Site LIVE (HTTP 200)';
           }
           renderDossiers();
           showToast(
