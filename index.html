@@ -3498,6 +3498,15 @@
     // (Cross-checkable on official company leadership pages & public profiles — Emails & Phones strictly blank until enriched via Lusha / Seamless.AI / Apollo / Hunter!)
     // ==========================================
     const VERIFIED_LEADERSHIP_DIRECTORY = {
+      // Global Digital Engineering & Major Employers
+      'ust.com': [
+        { name: 'Krishna Sudheendra', title: 'Chief Executive Officer (CEO)' },
+        { name: 'Niranjan Ramsunder', title: 'Chief Technology Officer (CTO) & Head of Data Services' },
+        { name: 'Manu Gopinath', title: 'President (Global Strategy & Platforms)' },
+        { name: 'Alexander Varghese', title: 'President (AMEA Growth)' },
+        { name: 'Vijay Padmanabhan', title: 'Chief Financial Officer (CFO)' },
+        { name: 'Krishna Prasad', title: 'Chief Strategy Officer & Chief Information Officer (CIO)' }
+      ],
       // India Fintech & BFSI (200-1000 HC)
       'cred.club': [
         { name: 'Miten Sampat', title: 'Interim CEO & President' },
@@ -6575,6 +6584,44 @@
       return map;
     }
 
+    function buildKnownCompanyMetaLookup() {
+      const map = {};
+      const stripLegal = (s) => s
+        .toLowerCase()
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/\b(pvt|private|ltd|limited|inc|incorporated|llc|llp|plc|pjsc|ab|ag|gmbh|sa|sas|nv|bv|corp|corporation|co|group|holdings|technologies|technology|software|solutions|services|global|india)\b/g, ' ')
+        .replace(/[^a-z0-9]/g, '');
+
+      const addEntry = (rawName, website, hc, rev, funding, size) => {
+        if (!rawName) return;
+        const entry = {
+          website: website ? normalizeDomain(website) : '',
+          hc: hc || null,
+          size: size || (hc ? `${Number(hc).toLocaleString('en-US')} Employees` : ''),
+          rev: rev || '',
+          funding: funding || ''
+        };
+        const fullKey = rawName.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (fullKey && !map[fullKey]) map[fullKey] = entry;
+        const shortKey = stripLegal(rawName);
+        if (shortKey && shortKey.length >= 3 && !map[shortKey]) map[shortKey] = entry;
+      };
+
+      for (const poolKey of Object.keys(REAL_COMPANIES_CATALOG)) {
+        for (const item of (REAL_COMPANIES_CATALOG[poolKey] || [])) {
+          if (item && item.name) {
+            addEntry(item.name, item.website, item.hc, item.rev, item.funding || '', '');
+          }
+        }
+      }
+      for (const mc of (MASTER_COMPANIES || [])) {
+        if (mc && mc.companyName) {
+          addEntry(mc.companyName, mc.website, mc.headcountNumber, mc.revenue, mc.funding, mc.size);
+        }
+      }
+      return map;
+    }
+
     function buildLiveVerifiedHiringDossier(liveComp, idx, parsed) {
       const pJob = liveComp.primaryJob || (liveComp.openings && liveComp.openings[0]) || {};
       const companyName = liveComp.companyName || 'Verified Company';
@@ -6620,10 +6667,10 @@
         isRemote: parsed.isRemote || /remote/i.test(`${locStr} ${pJob.title || ''}`),
         liveOpeningVerified: true,
         liveOpeningsList: liveComp.openings || [],
-        size: 'Live Hiring Verified (Enrich via Lusha/Apollo for HC)',
-        headcountNumber: parsed.minHeadcount || 200,
-        revenue: 'Active Hiring Account',
-        funding: 'Verified Live Opening on Public Job Feed',
+        size: liveComp.size || (liveComp.hc ? `${Number(liveComp.hc).toLocaleString('en-US')} Employees` : 'Private (Verify HC via Lusha/Apollo)'),
+        headcountNumber: liveComp.hc || null,
+        revenue: liveComp.rev || 'Private / Undisclosed',
+        funding: liveComp.funding || 'Verified Live Hiring Account',
         score: 98 - (idx % 4),
         tier: 'Tier 1 Live Verified Opening',
         jobVerification: verifiedJob,
@@ -6748,7 +6795,8 @@
             maxDays,
             isRemote: parsed.isRemote,
             isContract: isContractReq,
-            knownDomains: buildKnownDomainsLookup()
+            knownDomains: buildKnownDomainsLookup(),
+            knownCompanyMeta: buildKnownCompanyMetaLookup()
           })
         })
           .then(r => r.json())
@@ -7289,6 +7337,9 @@
         const realContacts = data.contacts || [];
         if (data.company && data.company.employees) {
           d.size = `${data.company.employees} Employees (Lusha Verified)`;
+        }
+        if (data.company && data.company.revenue) {
+          d.revenue = `${data.company.revenue} (Lusha Verified)`;
         }
 
         if (realContacts.length > 0) {
